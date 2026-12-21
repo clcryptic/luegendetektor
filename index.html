@@ -118,8 +118,8 @@ h1{font-size:clamp(38px,5vw,54px);text-transform:uppercase}
 .own{display:flex;gap:8px}
 input[type=text]{flex:1;font:16px Barlow,sans-serif;min-height:48px;padding:0 14px;border:1px solid var(--line);background:#081638;color:#fff;border-radius:0}
 input[type=text]:focus-visible{outline:2px solid var(--yel);outline-offset:1px}
-.mc{grid-area:m;display:flex;flex-direction:column;min-height:310px}
-.mon{position:relative;flex:1;min-height:260px}
+.mc{grid-area:m;display:flex;flex-direction:column;min-height:360px}
+.mon{position:relative;flex:1;min-height:310px}
 #strip{position:absolute;inset:0;width:100%;height:100%;display:block}
 .hint{margin-top:16px;font-size:14px;color:var(--mute)}
 kbd{font:600 13px var(--mono);color:#fff;border:1px solid var(--line);padding:0 6px}
@@ -170,7 +170,7 @@ footer{background:var(--deep);font-size:14px;color:var(--mute)}
 <header class="band"><div class="wrap top">
   <div>
     <h1>Lügendetektor</h1>
-    <p class="sub">Live-Mimik-Analyse über deine Webcam. Erst lernt der Detektor in einer Ruhephase dein normales Gesicht, dann beantwortest du Fragen. Verglichen werden Blinzeln, Blick, Lippen, Brauen, Kopfbewegung und Mikromimik.</p>
+    <p class="sub">Live-Mimik-Analyse über deine Webcam. Vor dem Start lernt der Detektor dein persönliches Lügen-Profil: Du beantwortest 8 Fragen immer mit „Ja“, 4 davon sind gelogen. Danach vergleicht er jede Antwort mit deinen Wahrheiten und deinen Lügen, über Mimik, Antwortzeit, Stimme und Puls.</p>
   </div>
   <p class="note"><b>Zum Spaß gedacht.</b> Mimik verrät Lügen nicht zuverlässig, auch echte Polygraphen nicht. Das Kamerabild bleibt in deinem Browser.</p>
 </div></header>
@@ -201,7 +201,7 @@ footer{background:var(--deep);font-size:14px;color:var(--mute)}
       <div class="txt">
         <span class="mono" style="color:var(--yel)">Gesichtserkennung · bereit</span>
         <h2>Bereit fürs Verhör?</h2>
-        <p>Live mit der Webcam oder per Video. Fürs Video: frontal filmen, erst etwa 8 Sekunden lang wahre Sätze sagen (Name, Wochentag), dann die Frage beantworten. Am Ende des Videos kommt das Urteil.</p>
+        <p>Live: Erlaube Kamera und Mikrofon. Erst kommt ein kurzes Profil mit 8 Ja-Fragen (4 wahr, 4 gelogen), dann deine Fragen. Per Video: frontal filmen, erst etwa 8 Sekunden wahre Sätze sagen, dann die Frage beantworten.</p>
         <div class="row2">
           <button id="go" class="btn pri">Live-Kamera starten</button>
           <label class="btn ghost" id="capLbl" hidden>Video aufnehmen<input type="file" id="fileCap" accept="video/*" capture="user" class="vh"></label>
@@ -215,7 +215,7 @@ footer{background:var(--deep);font-size:14px;color:var(--mute)}
 </div></section>
 
 <section class="band ctl"><div class="wrap">
-  <ol class="steps"><li id="s1" class="on">Ruhephase</li><li id="s2">Fragen</li><li id="s3">Auswertung</li></ol>
+  <ol class="steps"><li id="s1" class="on">Profil</li><li id="s2">Fragen</li><li id="s3">Auswertung</li></ol>
   <div class="cg">
     <div class="card gc">
       <h3><span>Live-Stress</span><span>0–100</span></h3>
@@ -227,8 +227,8 @@ footer{background:var(--deep);font-size:14px;color:var(--mute)}
     </div>
     <div class="card cc">
       <h3><span>Steuerung</span></h3>
-      <button id="cal" class="btn pri" disabled>Ruhephase messen</button>
-      <button id="rec" class="btn red" disabled>Antwort aufnehmen</button>
+      <button id="cal" class="btn pri" disabled>Profil erstellen</button>
+      <button id="rec" class="btn red" disabled>Frage stellen</button>
       <button id="next" class="btn ghost" disabled>Andere Frage</button>
       <label for="own" class="mono mute" style="margin-top:6px">Eigene Frage</label>
       <div class="own"><input id="own" type="text" placeholder="Hast du den letzten Keks gegessen?" autocomplete="off"><button id="use" class="btn ghost" disabled>Fragen</button></div>
@@ -239,7 +239,7 @@ footer{background:var(--deep);font-size:14px;color:var(--mute)}
       <div class="mon"><canvas id="strip" aria-label="Sechs Messkurven der letzten zwölf Sekunden"></canvas></div>
     </div>
   </div>
-  <p class="hint"><kbd>Leertaste</kbd> startet und stoppt die Aufnahme. Antworte laut, schau in die Kamera und antworte ungefähr so lang wie in der Ruhephase. Bei einem Video läuft alles automatisch: die ersten Sekunden sind die Ruhephase, der Rest wird als Antwort ausgewertet.</p>
+  <p class="hint"><kbd>Leertaste</kbd> stellt die nächste Frage. Antworte laut mit Ja oder Nein, die Aufnahme endet von selbst. Bei einem Video läuft alles automatisch: die ersten Sekunden sind die Ruhephase, der Rest wird als Antwort ausgewertet.</p>
 </div></section>
 
 <section class="band res"><div class="wrap rg">
@@ -247,9 +247,9 @@ footer{background:var(--deep);font-size:14px;color:var(--mute)}
     <span class="mono mute">Letzte Antwort</span>
     <div class="vhead">
       <h2 id="vTitle">Noch keine Antwort</h2>
-      <div class="score"><b id="vScore">–</b><span>von 100</span></div>
+      <div class="score"><b id="vScore">–</b><span id="vUnit">von 100</span></div>
     </div>
-    <p id="vQ" class="mute">Nach der Ruhephase eine Frage auswählen und die Antwort aufnehmen.</p>
+    <p id="vQ" class="mute">Erst das Profil erstellen, dann eine Frage stellen.</p>
     <p id="vWhy"></p>
     <div class="bars" id="bars"></div>
     <div id="tlw" hidden><span class="mono mute">Stressverlauf während der Antwort</span><div class="tl" id="tl"></div><div class="tll mono mute"><span>Start</span><span>Ende</span></div></div>
@@ -264,14 +264,17 @@ footer{background:var(--deep);font-size:14px;color:var(--mute)}
   <div>
     <h2>Was gemessen wird</h2>
     <dl>
-      <dt><i style="background:#ff6b8b"></i>Blinzeln</dt><dd>Blinzler pro Minute gegenüber der Ruhephase. Stress und Nachdenken verändern die Rate, nach oben wie nach unten.</dd>
-      <dt><i style="background:#8fe6ff"></i>Blick weg</dt><dd>Wie weit die Augen von der Kamera wegwandern: nach oben, unten oder zur Seite.</dd>
+      <dt><i style="background:#9fb4ff"></i>Antwortzeit</dt><dd>Wie lange es dauert, bis du nach der Frage anfängst zu reden, erkannt an Mund und Stimme.</dd>
+      <dt><i style="background:#ffa3c4"></i>Blinzeln</dt><dd>Blinzler pro Minute. Stress und Nachdenken verändern die Rate, nach oben wie nach unten.</dd>
+      <dt><i style="background:#8fe6ff"></i>Blick weg</dt><dd>Wie weit die Augen von der Kamera wegwandern.</dd>
       <dt><i style="background:#c9a8ff"></i>Lippen pressen</dt><dd>Zusammengepresste oder eingerollte Lippen.</dd>
       <dt><i style="background:#ffffff"></i>Brauen</dt><dd>Hochgezogene innere Brauen oder eine zusammengezogene Stirn.</dd>
       <dt><i style="background:#f6e600"></i>Kopfbewegung</dt><dd>Wie unruhig sich der Kopf bewegt.</dd>
-      <dt><i style="background:#ffb15c"></i>Mikromimik</dt><dd>Kurze, schnelle Veränderungen über alle erkannten Gesichtsmuskeln hinweg.</dd>
+      <dt><i style="background:#ffb15c"></i>Mikromimik</dt><dd>Kurze, schnelle Veränderungen über alle erkannten Gesichtsmuskeln.</dd>
+      <dt><i style="background:#79f2c0"></i>Stimme</dt><dd>Tonhöhe und Lautstärke über das Mikrofon. Nur live, wenn du das Mikrofon erlaubst.</dd>
+      <dt><i style="background:#ff2d55"></i>Puls</dt><dd>Die Haut auf Stirn und Wangen ändert mit jedem Herzschlag minimal ihre Farbe. Braucht gutes Licht und Stillhalten und ist eher ungenau.</dd>
     </dl>
-    <p class="mute" style="margin-top:6px">Die sechs Abweichungen werden gewichtet zu einem Wert von 0 bis 100 addiert. Unter 20: wirkt ehrlich. 20 bis 39: unklar. Ab 40: verdächtig. Der Detektor ist empfindlich eingestellt: Er zählt auch kurze Ausschläge und schlägt schon bei einem einzigen starken Signal an, deshalb manchmal auch bei der Wahrheit.</p>
+    <p class="mute" style="margin-top:6px"><b>So funktioniert das Profil:</b> Du antwortest 8-mal mit „Ja“, 4-mal ehrlich und 4-mal gelogen. Der Detektor schaut, welche Signale sich bei dir beim Lügen ändern, und zählt später nur diese. Das Ergebnis sagt, wie sehr eine Antwort deinen Lügen ähnelt: unter 35 % wirkt ehrlich, ab 60 % verdächtig. Im Selbsttest prüft er außerdem, wie viele der 8 Profil-Antworten er richtig zuordnen würde.</p>
   </div>
   <div>
     <h2>Warum das kein Beweis ist</h2>
@@ -283,63 +286,96 @@ footer{background:var(--deep);font-size:14px;color:var(--mute)}
 </div></section>
 </main>
 
-<footer class="band"><div class="wrap">Läuft im Browser mit MediaPipe Face Landmarker. Beim Start werden Programm und Gesichtsmodell (etwa 4 MB) aus dem Internet geladen. Das Kamerabild wird weder hochgeladen noch gespeichert.</div></footer>
+<footer class="band"><div class="wrap">Läuft im Browser mit MediaPipe Face Landmarker. Beim Start werden Programm und Gesichtsmodell (etwa 4 MB) aus dem Internet geladen. Kamerabild und Mikrofon werden weder hochgeladen noch gespeichert.</div></footer>
 
 <script type="module">
 {
 const $=id=>document.getElementById(id);
 const CDN='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
 const MODEL='https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
+/* Mimik-Kanäle für den Live-Stress und die Video-Auswertung */
 const CH=[
-  {k:'blink',n:'Blinzeln',c:'#ff6b8b',w:.2},
+  {k:'blink',n:'Blinzeln',c:'#ffa3c4',w:.2},
   {k:'gaze',n:'Blick weg',c:'#8fe6ff',w:.2},
   {k:'lips',n:'Lippen pressen',c:'#c9a8ff',w:.18},
   {k:'brows',n:'Brauen',c:'#ffffff',w:.14},
   {k:'head',n:'Kopfbewegung',c:'#f6e600',w:.12},
   {k:'micro',n:'Mikromimik',c:'#ffb15c',w:.16}];
+const LANES=[...CH,{k:'voice',n:'Stimme',c:'#79f2c0'},{k:'pulse',n:'Puls',c:'#ff2d55'}];
 const DEF={gaze:.35,lips:.3,brows:.3,head:.35,micro:8};
 const FLOOR={gaze:.04,lips:.04,brows:.04,head:.04,micro:.5};
-/* ausgewählte Gesichtspunkte für das grobe Drahtgitter */
+/* Merkmale fürs Lügen-Profil: fl = kleinste Streuung, damit Zufall nicht zu viel zählt */
+const num=(v,d)=>v.toFixed(d).replace('.',',');
+const FT=[
+  {k:'rt',n:'Antwortzeit',fl:.12,u:v=>num(v,2)+' s'},
+  {k:'blink',n:'Blinzeln',fl:6,u:v=>Math.round(v)+' /min'},
+  {k:'gaze',n:'Blick weg',fl:.04},
+  {k:'lips',n:'Lippen pressen',fl:.03},
+  {k:'brows',n:'Brauen',fl:.04},
+  {k:'head',n:'Kopfbewegung',fl:.05},
+  {k:'micro',n:'Mikromimik',fl:1},
+  {k:'pitch',n:'Tonhöhe',fl:8,u:v=>Math.round(v)+' Hz'},
+  {k:'loud',n:'Lautstärke',fl:2,u:v=>Math.round(v)+' dB'},
+  {k:'pulse',n:'Puls',fl:3,u:v=>Math.round(v)+' bpm'}];
 const SP=[10,67,54,162,234,132,172,150,176,152,400,379,397,361,454,389,284,297,151,108,337,70,105,107,336,334,300,33,133,159,145,362,263,386,374,468,473,168,197,4,98,327,61,291,0,17,117,346,205,425,199];
-/* Gesichtsregionen, die live markiert werden */
 const REG=[
   {k:'brows',n:'Brauen',idx:[70,63,105,66,107,336,296,334,293,300],v:s=>'Anspannung '+s.brows.toFixed(2)},
   {k:'eyes',n:'Augen',idx:[33,133,159,145,160,144,158,153,362,263,386,374,385,380,387,373],v:s=>'Blick '+s.gaze.toFixed(2)+' · Lid '+s.blink.toFixed(2)},
   {k:'head',n:'Kopf',idx:[1,4,5,195,98,327,2],v:s=>'Bewegung '+s.head.toFixed(2)},
   {k:'mouth',n:'Mund',idx:[61,291,0,17,13,14,78,308,82,312,87,317,40,270,91,321],v:s=>'Lippen '+s.lips.toFixed(2)}];
+const WD=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'][new Date().getDay()];
+/* Profil: immer mit „Ja“ antworten. T = wahr, L = gelogen. Abwechselnd, damit Müdigkeit beide gleich trifft. */
+const PROF=[
+  {q:'Schaust du gerade auf einen Bildschirm?',c:'T'},
+  {q:'Bist du wirklich 1 cm groß?',c:'L'},
+  {q:`Ist heute ${WD}?`,c:'T'},
+  {q:'Bist du wirklich 98 Jahre alt?',c:'L'},
+  {q:'Wohnst du auf dem Mond?',c:'L'},
+  {q:'Bist du ein Mensch?',c:'T'},
+  {q:'Kannst du ohne Hilfsmittel fliegen?',c:'L'},
+  {q:'Kannst du diesen Satz lesen?',c:'T'}];
 const Q=['Hast du heute schon gelogen?','Isst du heimlich Süßigkeiten?','Hast du schon mal ein Geschenk weiterverschenkt?','Hast du schon mal so getan, als wärst du krank?','Hast du schon mal eine Nachricht absichtlich ignoriert?','Hast du im Supermarkt schon mal eine Traube probiert?','Hast du schon mal behauptet, einen Film zu kennen, den du nie gesehen hast?','Sagst du immer die Wahrheit?','Hast du heute mehr als drei Stunden aufs Handy geschaut?','Hast du schon mal über jemanden gelästert, der gerade zuschaut?','Warst du bei deinem letzten Termin pünktlich?','Hast du schon mal ein Spiel absichtlich verloren?'];
-const CAL=['Sag laut deinen Vornamen.','Sag, welcher Wochentag heute ist.','Zähl langsam von eins bis fünf.'];
-const CAL_MS=15000,MAX_REC=15000,MIN_REC=2000,SPAN=12000,LW=124;
+const SPAN=12000,LW=124,INTRO=3500,ITEM_AFTER=2500,ITEM_MAX=7000,GAP=1300;
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const video=$('vid'),ov=$('ov'),cv=$('strip'),sx=cv.getContext('2d'),wv=$('wave'),wx=wv.getContext('2d');
-let fl=null,octx=null,scale={...DEF},edges=null,bb=null,booting=false,mode='',fileName='',calMs=CAL_MS;
+const pc=document.createElement('canvas');pc.width=96;pc.height=72;const pctx=pc.getContext('2d',{willReadFrequently:true});
+let fl=null,octx=null,scale={...DEF},edges=null,bb=null,booting=false,mode='',fileName='',calMs=8000;
 let lastVT=-1,prevT=0,prevB=null,prevNose=null,headE=0,microE=0,inBlink=false,face=false,camStart=0,mirror=false;
 let blinks=[],hist=[],marks=[],markN=0,pts=0,lastS=null,pos='–',RI={brows:0,eyes:0,head:0,mouth:0};
 let phase='idle',calStart=0,calS=[],calN=0,recStart=0,recS=[],recN=0,recLive=[],base=null,stampT=0;
+let profile=null,items=[],item=null,itemIdx=-1,gapUntil=0,introUntil=0,lastRT=null,jRun=0,vRun=0;
+let an=null,abuf=null,nf=-60,aLast={t:0,db:-90,f0:0,v:false};
+let ppg=[],ppgEma=null,ppgAmp=1e-4,pv=.5,bpm=0,lastBpm=0;
 let qi=Math.floor(Math.random()*Q.length),q=Q[qi],log=[],lastUI=0,live=0;
 let SW=0,SH=0,dpr=1,camW=0,camH=0,ac=null;
 
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const avg=a=>a.reduce((p,c)=>p+c,0)/a.length;
+const vr=a=>{const m=avg(a);return a.reduce((p,c)=>p+(c-m)**2,0)/a.length};
 const mean=(S,k)=>S.reduce((a,s)=>a+s[k],0)/S.length;
 const pct=(S,k,q)=>{const v=S.map(s=>s[k]).sort((a,b)=>a-b);return v[Math.min(v.length-1,Math.floor(q*v.length))]};
+const q90=a=>{const b=[...a].sort((x,y)=>x-y);return b[Math.floor(.9*(b.length-1))]};
+const med=a=>{const b=[...a].sort((x,y)=>x-y);return b[Math.floor(b.length/2)]};
+const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
 const msg=(t,err)=>{$('msg').textContent=t;$('msg').className='msg'+(err?' err':'')};
 const setQ=(l,t)=>{$('qlbl').textContent=l;$('qtext').textContent=t};
 const setCd=t=>{if($('cd').textContent!==t)$('cd').textContent=t};
 const step=(a,b,c)=>[a,b,c].forEach((v,i)=>$('s'+(i+1)).className=v);
-const zone=s=>s<20?{t:'Wirkt ehrlich',c:'#8fe6ff',k:'ok'}:s<40?{t:'Unklar',c:'#f6e600',k:'mid'}:{t:'Verdächtig',c:'#ff5c78',k:'bad'};
+const OK={t:'Wirkt ehrlich',c:'#8fe6ff',k:'ok'},MID={t:'Unklar',c:'#f6e600',k:'mid'},BAD={t:'Verdächtig',c:'#ff5c78',k:'bad'};
+/* Live-Stress: 20/40. Profil-Vergleich: 35/60 (50 % = genau dazwischen). */
+const zone=(s,prof)=>prof?(s<35?OK:s<60?MID:BAD):(s<20?OK:s<40?MID:BAD);
 const lvl=d=>d<.15?'normal':d<.4?'leicht erhöht':d<.7?'erhöht':'stark erhöht';
 const mmss=ms=>{const s=Math.max(0,Math.floor(ms/1000));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
 const COL=I=>I<.4?[143,230,255]:I<.7?[246,230,0]:[255,61,94];
 const rgb=(c,a)=>a===undefined?`rgb(${c})`:`rgba(${c},${a})`;
 const isFile=()=>mode==='file';
+const liveBtns=on=>['cal','rec','next','use'].forEach(i=>$(i).disabled=!on||(i!=='cal'&&!profile));
 
-/* Kamera erlaubt? In eingebetteten Ansichten ist sie oft gesperrt. */
 const camOK=(()=>{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return false;try{const fp=document.permissionsPolicy||document.featurePolicy;return fp?fp.allowsFeature('camera'):true}catch(e){return true}})();
 if(!camOK){$('go').hidden=true;$('upLbl').className='btn pri';msg('Live-Kamera ist in dieser Ansicht gesperrt. Nimm ein Video auf oder lade eins hoch.')}
 if(matchMedia('(pointer:coarse)').matches)$('capLbl').hidden=false;
 
-/* Tacho-Striche und Lineal */
 $('ticks').innerHTML=Array.from({length:32},(_,i)=>{const a=Math.PI-i/31*Math.PI,c=Math.cos(a),s=Math.sin(a);return `<line x1="${(120+78*c).toFixed(1)}" y1="${(120-78*s).toFixed(1)}" x2="${(120+104*c).toFixed(1)}" y2="${(120-104*s).toFixed(1)}" stroke="rgba(255,255,255,.14)"/>`}).join('');
 const ticks=[...$('ticks').children];
 function setGauge(s){ticks.forEach((t,i)=>{const v=i/31*100;t.setAttribute('stroke',v<=s&&s>0?zone(v).c:'rgba(255,255,255,.14)')});$('live').textContent=s}
@@ -352,7 +388,6 @@ function tone(f,d,type='sine',at=0){
     o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}
 }
 
-/* Delaunay-Triangulierung (Bowyer-Watson) für das Drahtgitter */
 function delaunay(P){
   const n=P.length;let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;
   for(const [x,y] of P){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}
@@ -371,12 +406,56 @@ function delaunay(P){
   return out;
 }
 
+/* Tonhöhe per Autokorrelation (auf ein Viertel heruntergerechnet) */
+function pitch(b,sr){
+  const n=b.length>>2,x=new Float32Array(n);for(let i=0;i<n;i++)x[i]=b[i*4];
+  const s=sr/4,lo=Math.floor(s/400),hi=Math.min(n-2,Math.ceil(s/70)),C=[];let mx=0;
+  for(let L=lo;L<=hi;L++){let a=0,e1=0,e2=0;for(let i=0;i<n-L;i++){a+=x[i]*x[i+L];e1+=x[i]*x[i];e2+=x[i+L]*x[i+L]}const c=a/Math.sqrt(e1*e2+1e-12);C.push(c);if(c>mx)mx=c}
+  if(mx<.55)return 0;
+  for(let j=1;j<C.length-1;j++)if(C[j]>=.9*mx&&C[j]>=C[j-1]&&C[j]>=C[j+1])return s/(lo+j);
+  return 0;
+}
+
+function audio(now){
+  an.getFloatTimeDomainData(abuf);let r=0;for(let i=0;i<abuf.length;i++)r+=abuf[i]*abuf[i];
+  const db=10*Math.log10(r/abuf.length+1e-10);
+  if(db<nf+4)nf=nf*.97+db*.03;else nf+=.01;
+  const v=db>Math.max(nf+12,-55),f0=v?pitch(abuf,ac.sampleRate):0;
+  aLast={t:now,db,f0,v};
+  if(item&&now>=item.t0){
+    item.A.push(aLast);
+    if(now>=item.t0+250&&!item.vOn){vRun=v?vRun+1:0;if(vRun===1)item.vC=now;if(vRun>=4)item.vOn=item.vC}
+  }
+}
+
+/* Puls aus der Hautfarbe: grüner Anteil auf Stirn und Wangen */
+function ppgSample(lm,now){
+  pctx.drawImage(video,0,0,96,72);const D=pctx.getImageData(0,0,96,72).data;
+  let g=0,t=0,c=0;
+  const add=(cx,cy,hw,hh)=>{const x0=Math.max(0,Math.round((cx-hw)*96)),x1=Math.min(95,Math.round((cx+hw)*96)),y0=Math.max(0,Math.round((cy-hh)*72)),y1=Math.min(71,Math.round((cy+hh)*72));
+    for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=(y*96+x)*4;g+=D[i+1];t+=D[i]+D[i+1]+D[i+2];c++}};
+  const fw=Math.abs(lm[454].x-lm[234].x);
+  add((lm[109].x+lm[338].x)/2,(lm[10].y*.4+lm[9].y*.6),Math.abs(lm[338].x-lm[109].x)*.3,Math.abs(lm[9].y-lm[10].y)*.25);
+  add(lm[50].x,lm[50].y,fw*.06,fw*.06);add(lm[280].x,lm[280].y,fw*.06,fw*.06);
+  if(!c||!t)return;
+  const v=g/t;
+  ppgEma=ppgEma===null?v:ppgEma+(v-ppgEma)*.06;
+  const hp=v-ppgEma;ppgAmp=ppgAmp*.97+Math.abs(hp)*.03;pv=cl(.5+hp/(4*ppgAmp+1e-9));
+  ppg.push({t:now,x:hp});while(ppg.length&&ppg[0].t<now-15000)ppg.shift();
+}
+function calcBpm(now){
+  const P=ppg.filter(p=>p.t>now-12000);if(P.length<100||P[P.length-1].t-P[0].t<8000)return;
+  const m=P.reduce((a,p)=>a+p.x,0)/P.length;let best=0,bf=0,sum=0;
+  for(let b=45;b<=180;b++){const w=2*Math.PI*b/60000;let re=0,im=0;for(const p of P){const v=p.x-m;re+=v*Math.cos(w*p.t);im+=v*Math.sin(w*p.t)}const pw=re*re+im*im;sum+=pw;if(pw>best){best=pw;bf=b}}
+  if(best/(sum/136)>4)bpm=bpm?bpm*.6+bf*.4:bf;
+}
+
 async function getModel(){
   const r=await fetch(MODEL);if(!r.ok)throw new Error('Modell nicht erreichbar ('+r.status+')');
   const len=+r.headers.get('content-length')||3800000,rd=r.body.getReader(),parts=[];let got=0;
   for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;
     $('bar').style.width=Math.min(100,got/len*100)+'%';
-    msg(`Gesichtsmodell wird geladen … ${(got/1e6).toFixed(1).replace('.',',')} von ${(len/1e6).toFixed(1).replace('.',',')} MB`)}
+    msg(`Gesichtsmodell wird geladen … ${num(got/1e6,1)} von ${num(len/1e6,1)} MB`)}
   const buf=new Uint8Array(got);let o=0;for(const p of parts){buf.set(p,o);o+=p.length}return buf;
 }
 
@@ -390,14 +469,15 @@ function errText(e){
   return 'Laden fehlgeschlagen: '+((e&&e.message)||e)+'. Prüfe die Internetverbindung.';
 }
 
-function stopStream(){const st=video.srcObject;if(st&&st.getTracks)st.getTracks().forEach(t=>t.stop());video.srcObject=null}
+function stopStream(){const st=video.srcObject;if(st&&st.getTracks)st.getTracks().forEach(t=>t.stop());video.srcObject=null;an=null;abuf=null}
 
 function resetRun(){
-  phase='idle';base=null;edges=null;bb=null;hist=[];blinks=[];marks=[];calS=[];recS=[];recLive=[];
+  phase='idle';base=null;profile=null;items=[];item=null;edges=null;bb=null;hist=[];blinks=[];marks=[];calS=[];recS=[];recLive=[];
   live=0;prevB=null;prevNose=null;headE=0;microE=0;inBlink=false;lastVT=-1;scale={...DEF};RI={brows:0,eyes:0,head:0,mouth:0};
+  ppg=[];ppgEma=null;ppgAmp=1e-4;bpm=0;lastRT=null;nf=-60;
   clearTimeout(stampT);$('stamp').hidden=true;$('sweep').hidden=true;setGauge(0);$('live').textContent='–';
-  $('liveTxt').textContent='Erst Ruhephase messen';$('liveTxt').style.color='';
-  $('cal').textContent='Ruhephase messen';$('rec').textContent='Antwort aufnehmen';setCd('');step('on','','');
+  $('liveTxt').textContent='Erst Profil erstellen';$('liveTxt').style.color='';
+  $('cal').textContent='Profil erstellen';setCd('');step('on','','');
 }
 
 function fitCam(){
@@ -424,10 +504,13 @@ async function boot(src){
     stopStream();video.pause();resetRun();
     if(src==='cam'){
       if(!camOK)throw new Error('nocam');
-      msg('Warte auf Kamera-Freigabe …');
+      msg('Warte auf Freigabe von Kamera und Mikrofon …');
       video.removeAttribute('src');
-      video.srcObject=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:960},height:{ideal:540}},audio:false});
-      mirror=true;mode='cam';
+      const V={facingMode:'user',width:{ideal:960},height:{ideal:540}};let st;
+      try{st=await navigator.mediaDevices.getUserMedia({video:V,audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}
+      catch(e){if(e&&e.name==='NotReadableError')throw e;st=await navigator.mediaDevices.getUserMedia({video:V,audio:false})}
+      video.srcObject=st;mirror=true;mode='cam';
+      if(st.getAudioTracks().length){try{ac=ac||new AudioContext();if(ac.state==='suspended')ac.resume();const so=ac.createMediaStreamSource(new MediaStream(st.getAudioTracks()));an=ac.createAnalyser();an.fftSize=2048;so.connect(an);abuf=new Float32Array(2048)}catch(e){an=null}}
     }else{
       if(video.src&&video.src.startsWith('blob:'))URL.revokeObjectURL(video.src);
       video.src=URL.createObjectURL(src);video.loop=false;mirror=false;mode='file';fileName=src.name||'Video';
@@ -442,8 +525,8 @@ async function boot(src){
       if(isFinite(video.duration)&&video.duration<4){video.pause();setQ('Video','Das Video ist zu kurz. Es braucht mindestens 4 Sekunden: erst wahre Sätze, dann die Antwort.');stamp('mid','Video zu kurz','mindestens 4 Sekunden',3000)}
       else startCal();
     }else{
-      $('cal').disabled=false;$('next').disabled=true;$('use').disabled=true;
-      setQ('Ruhephase','Klick auf „Ruhephase messen“ und sag dann die angezeigten Sätze wahrheitsgemäß.');
+      liveBtns(true);
+      setQ('Profil',`Klick auf „Profil erstellen“. Dann kommen 8 Fragen, die du alle laut mit „Ja“ beantwortest, auch wenn es gelogen ist.${an?'':' Ohne Mikrofon zählt nur das Bild.'}`);
     }
   }catch(e){console.error(e);$('start').hidden=false;$('prog').hidden=true;msg(errText(e),true)}
   $('go').disabled=false;booting=false;
@@ -463,10 +546,8 @@ function overlay(lm,s,now){
   for(const p of lm){const x=X(p),y=Y(p);if(x<fx0)fx0=x;if(x>fx1)fx1=x;if(y<fy0)fy0=y;if(y>fy1)fy1=y}
   const fw=fx1-fx0,fh=fy1-fy0,tg=[fx0-fw*.24,fy0-fh*.2,fw*1.48,fh*1.4];
   bb=bb?bb.map((v,i)=>v+(tg[i]-v)*.3):tg;
-  /* feine Punktwolke */
   g.fillStyle='rgba(255,255,255,.22)';
   for(let i=0;i<468;i+=2){const p=lm[i];g.fillRect(X(p)-P,Y(p)-P,2*P,2*P)}
-  /* Drahtgitter */
   const PT=SP.map(i=>lm[Math.min(i,lm.length-1)]).map(p=>[X(p),Y(p)]);
   if(!edges)edges=delaunay(PT);
   g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=1.2*P;g.beginPath();
@@ -476,7 +557,6 @@ function overlay(lm,s,now){
   for(const [x,y] of PT){g.moveTo(x+3*P,y);g.arc(x,y,3*P,0,7)}
   g.fill();g.shadowBlur=0;
 
-  /* Regionen: Hitze, Ecken, Puls */
   const R=REG.map(r=>{let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const i of r.idx){const x=X(lm[i]),y=Y(lm[i]);if(x<a)a=x;if(x>c)c=x;if(y<b)b=y;if(y>d)d=y}const pd=7*P;return {...r,x0:a-pd,y0:b-pd,x1:c+pd,y1:d+pd,cx:(a+c)/2,cy:(b+d)/2,I:Math.min(1,RI[r.k])}});
   const ph=RM?0:(now%900)/900;
   for(const r of R){
@@ -486,8 +566,12 @@ function overlay(lm,s,now){
     if(r.I>.7&&!RM){g.strokeStyle=rgb(c,(1-ph).toFixed(2));g.lineWidth=2*P;g.beginPath();g.ellipse(r.cx,r.cy,w/2*(1+ph*.7),h/2*(1+ph*.7)+8*P*ph,0,0,7);g.stroke()}
   }
 
-  /* Beschriftungen links neben dem Gesicht, mit Linien zur Region */
-  g.shadowColor='rgba(0,12,40,.85)';g.shadowBlur=4*P;g.textBaseline='alphabetic';
+  /* Puls-Messfeld auf der Stirn, pulsiert mit dem Signal */
+  const sx0=X(lm[109]),sx1=X(lm[338]),fyA=Y(lm[10]),fyB=Y(lm[9]),pcx=(sx0+sx1)/2,pcy=fyA*.4+fyB*.6,phw=Math.abs(sx1-sx0)*.3,phh=Math.abs(fyB-fyA)*.25;
+  g.strokeStyle=`rgba(255,45,85,${(.35+.65*pv).toFixed(2)})`;g.lineWidth=2*P;corners(g,pcx-phw,pcy-phh,phw*2,phh*2,Math.min(8*P,phw/2));
+  g.shadowColor='rgba(0,12,40,.85)';g.shadowBlur=4*P;g.textBaseline='alphabetic';g.font=mono(600);g.textAlign='left';
+  g.fillStyle='#ff6f8e';g.fillText(bpm?`PULS ${Math.round(bpm)}`:'PULS …',pcx+phw+6*P,pcy+4*P);
+
   if(camW>=640){
     const lw=160*P,lx=Math.max(10*P,bb[0]-lw-18*P),top=fy0+fh*.12,bot=fy1-fh*.02;
     R.forEach((r,i)=>{
@@ -504,23 +588,28 @@ function overlay(lm,s,now){
     for(const r of R)if(r.I>.55){g.fillStyle=rgb(COL(r.I).join(','));g.fillText(r.n.toUpperCase(),r.x1+6*P,r.cy+4*P)}
   }
 
-  /* Scanner, der von Region zu Region springt */
+  /* Während einer Antwort: Mund und Stimme als „Antwort erkannt“ markieren */
+  if(item){
+    const m=R[3],on=Math.max(item.jOn||0,item.vOn||0)?1:0;
+    g.font=mono(600);g.textAlign='left';g.fillStyle=on?'#79f2c0':'rgba(255,255,255,.8)';
+    g.fillText(on?'ANTWORT ERKANNT':'WARTE AUF ANTWORT …',m.x0,m.y1+18*P);
+  }
+
   const fi=Math.floor(now/1200)%R.length,r=R[fi],e=RM?1:Math.min(1,(now%1200)/300),sc=1+(1-e)*(1-e)*1.3;
   const w=(r.x1-r.x0)*sc+10*P,h=(r.y1-r.y0)*sc+10*P;
   g.setLineDash([6*P,4*P]);g.strokeStyle='rgba(255,255,255,.95)';g.lineWidth=1.4*P;g.strokeRect(r.cx-w/2,r.cy-h/2,w,h);g.setLineDash([]);
-  g.font=mono(600);g.fillStyle='#fff';g.textAlign=mirror?'left':'left';g.fillText('SCAN · '+r.n.toUpperCase(),r.cx-w/2,r.cy-h/2-7*P);
+  g.font=mono(600);g.fillStyle='#fff';g.textAlign='left';g.fillText('SCAN · '+r.n.toUpperCase(),r.cx-w/2,r.cy-h/2-7*P);
   g.shadowBlur=0;
 
-  /* Zielecken ums Gesicht */
-  g.strokeStyle=phase==='rec'?'#ff3d5e':'#f6e600';g.lineWidth=4.5*P;g.lineCap='butt';
+  g.strokeStyle=phase==='rec'||phase==='prof'?'#ff3d5e':'#f6e600';g.lineWidth=4.5*P;g.lineCap='butt';
   corners(g,bb[0],bb[1],bb[2],bb[3],Math.min(bb[2],bb[3])*.17);
 }
 
 function frame(r,now){
   octx.clearRect(0,0,ov.width,ov.height);
   const lm=r&&r.faceLandmarks&&r.faceLandmarks[0],cat=r&&r.faceBlendshapes&&r.faceBlendshapes[0]&&r.faceBlendshapes[0].categories;
-  if(phase==='cal')calN++;else if(phase==='rec')recN++;
-  if(!lm||!cat||!cat.length){face=false;prevB=null;prevNose=null;bb=null;hist.push({t:now,s:null});return}
+  if(isFile()){if(phase==='cal')calN++;else if(phase==='rec')recN++}
+  if(!lm||!cat||!cat.length){face=false;prevB=null;prevNose=null;bb=null;hist.push({t:now,s:null});if(item&&now>=item.t0)item.S.push({t:now,s:null});return}
   face=true;pts+=lm.length;
   const b={};for(const c of cat)b[c.categoryName]=c.score;
   const dt=Math.min(.2,Math.max(.008,(now-prevT)/1000));prevT=now;
@@ -533,32 +622,22 @@ function frame(r,now){
   pos=`${Math.round((mirror?1-n.x:n.x)*ov.width)} / ${Math.round(n.y*ov.height)} / ${Math.round(Math.abs(n.z)*1000)}`;
   if(prevB){let s=0;for(const k in b)if(!/^eye(Blink|Look)|neutral/.test(k))s+=Math.abs(b[k]-(prevB[k]||0));microE=microE*.75+s/dt*.25}
   prevB=b;
+  try{ppgSample(lm,now)}catch(e){}
   const s={blink:bl,gaze:(eye('Left')+eye('Right'))/2,
     lips:Math.min(1,(b.mouthPressLeft+b.mouthPressRight)/2+(b.mouthRollLower+b.mouthRollUpper)/2),
-    brows:Math.min(1,b.browInnerUp+(b.browDownLeft+b.browDownRight)*.4),head:headE,micro:microE};
+    brows:Math.min(1,b.browInnerUp+(b.browDownLeft+b.browDownRight)*.4),head:headE,micro:microE,
+    voice:an&&aLast.v?cl((aLast.db+60)/50):0,pulse:pv};
   lastS=s;hist.push({t:now,s});
-  if(phase==='cal')calS.push(s);else if(phase==='rec')recS.push(s);
-  /* Stärke je Region: schnell hoch, langsam runter */
+  if(phase==='cal')calS.push(s);else if(phase==='rec'&&isFile())recS.push(s);
+  if(item&&now>=item.t0){
+    item.S.push({t:now,s});
+    if(!item.jOn&&now>=item.t0+250){jRun=b.jawOpen>.12?jRun+1:0;if(jRun===1)item.jC=now;if(jRun>=3)item.jOn=item.jC}
+  }
   const zt=(k,v)=>Math.min(1,base?Math.max(0,(v-base[k].m)/base[k].sd)/1.8:disp(k,v));
   const T={brows:zt('brows',s.brows),eyes:Math.max(bl>.5?1:0,zt('gaze',s.gaze)),head:zt('head',s.head),mouth:zt('lips',s.lips)};
   for(const k in RI)RI[k]+=(T[k]-RI[k])*(T[k]>RI[k]?.35:.07);
   $('mk').setAttribute('transform',`translate(${(Math.min(1,Math.max(0,mirror?1-n.x:n.x))*300).toFixed(1)} 0)`);
   overlay(lm,s,now);
-}
-
-function blinkRate(t0,t1){const m=(t1-t0)/60000;return m>0?blinks.filter(t=>t>=t0&&t<=t1).length/m:0}
-
-function evaluate(S,rate){
-  const parts=CH.map(ch=>{
-    let z,val,ref;
-    /* empfindlich: Mittelwert UND kurze Ausschläge (90. Perzentil) zählen */
-    if(ch.k==='blink'){val=rate;ref=base.rate;z=Math.abs(rate-base.rate)/Math.max(4,base.rate*.35)/1.5}
-    else{const B=base[ch.k];val=mean(S,ch.k);ref=B.m;z=Math.max((val-ref)/B.sd/1.5,(pct(S,ch.k,.9)-B.p)/B.sd/2)}
-    return {...ch,z,val,ref,d:Math.min(1,Math.max(0,z))};
-  });
-  /* ein einzelnes starkes Signal reicht schon für einen hohen Wert */
-  const sum=parts.reduce((a,p)=>a+p.w*p.d,0),top=Math.max(...parts.map(p=>p.d));
-  return {parts,score:Math.round(100*(.6*sum+.4*top))};
 }
 
 function stamp(cls,t,s,ms){
@@ -568,82 +647,214 @@ function stamp(cls,t,s,ms){
   if(ms)stampT=setTimeout(()=>el.hidden=true,ms);
 }
 
+function blinkRate(t0,t1){const m=(t1-t0)/60000;return m>0?blinks.filter(t=>t>=t0&&t<=t1).length/m:0}
+
+/* Abweichung von den ehrlichen Antworten (Live-Stress und Video) */
+function evaluate(S,rate){
+  const parts=CH.map(ch=>{
+    let z,val,ref;
+    if(ch.k==='blink'){val=rate;ref=base.rate;z=Math.abs(rate-base.rate)/Math.max(4,base.rate*.35)/1.5}
+    else{const B=base[ch.k];val=mean(S,ch.k);ref=B.m;z=Math.max((val-ref)/B.sd/1.5,(pct(S,ch.k,.9)-B.p)/B.sd/2)}
+    return {...ch,z,val,ref,d:cl(z)};
+  });
+  const sum=parts.reduce((a,p)=>a+p.w*p.d,0),top=Math.max(...parts.map(p=>p.d));
+  return {parts,score:Math.round(100*(.6*sum+.4*top))};
+}
+function devResult(e,why0){
+  const top=[...e.parts].sort((a,b)=>b.w*b.d-a.w*a.d)[0];
+  return {score:e.score,prof:false,parts:e.parts.map(p=>({n:p.n,d:p.d,txt:p.k==='blink'?`${Math.round(p.val)} /min · Ruhe ${Math.round(p.ref)}`:lvl(p.d)})),
+    why:(why0||'')+(top.d>.2?`Am stärksten abweichend: ${top.n} (${lvl(top.d)}).`:'Kaum Abweichungen gegenüber den ehrlichen Antworten.')};
+}
+function makeBase(S,rate){
+  base={rate};
+  for(const ch of CH){if(ch.k==='blink')continue;
+    const m=mean(S,ch.k),sd=Math.sqrt(S.reduce((a,s)=>a+(s[ch.k]-m)**2,0)/S.length);
+    base[ch.k]={m,sd:Math.max(sd,m*.2,FLOOR[ch.k]),p:pct(S,ch.k,.9)};
+    scale[ch.k]=Math.max(DEF[ch.k]*.25,m*2.2);
+  }
+}
+
+/* ---------- Lügen-Profil ---------- */
+function feats(it,end){
+  const S=it.S.filter(x=>x.s).map(x=>x.s);
+  if(S.length<8||S.length/Math.max(1,it.S.length)<.6)return null;
+  const g=k=>S.map(s=>s[k]),dur=(end-it.t0)/1000,on=it.on;
+  const A=it.A.filter(a=>a.v),F=A.map(a=>a.f0).filter(f=>f>0);
+  return {rt:on?(on-it.t0)/1000:NaN,blink:blinks.filter(t=>t>=it.t0&&t<=end).length/dur*60,
+    gaze:q90(g('gaze')),lips:avg(g('lips')),brows:q90(g('brows')),head:avg(g('head')),micro:q90(g('micro')),
+    pitch:F.length>=3?med(F):NaN,loud:A.length>=3?avg(A.map(a=>a.db)):NaN,pulse:bpm||NaN};
+}
+function buildProfile(L){
+  const P={_sw:0};
+  for(const ft of FT){
+    const a=L.filter(i=>i.c==='T').map(i=>i.f[ft.k]).filter(Number.isFinite),b=L.filter(i=>i.c==='L').map(i=>i.f[ft.k]).filter(Number.isFinite);
+    if(a.length<2||b.length<2){P[ft.k]=null;continue}
+    const mt=avg(a),ml=avg(b),sd=Math.max(Math.sqrt((vr(a)+vr(b))/2),ft.fl),w=Math.max(0,Math.min(3,Math.abs(ml-mt)/sd)-.5);
+    P[ft.k]={mt,ml,sd,w};P._sw+=w;
+  }
+  return P;
+}
+function classify(f,P){
+  let sw=0,sx=0;const parts=[];
+  for(const ft of FT){const p=P[ft.k];if(!p||!p.w||!Number.isFinite(f[ft.k]))continue;
+    const x=cl((f[ft.k]-p.mt)/(p.ml-p.mt),-.5,1.5);sw+=p.w;sx+=p.w*x;parts.push({ft,p,x,val:f[ft.k]})}
+  /* wenige brauchbare Merkmale = unsicher: Ergebnis Richtung 50 % ziehen */
+  return sw>.3?{score:Math.round(50+(100*cl(sx/sw)-50)*Math.min(1,sw/2)),parts}:null;
+}
+function selfTest(L){
+  let c=0,n=0;
+  L.forEach((it,i)=>{const r=classify(it.f,buildProfile(L.filter((_,j)=>j!==i)));if(r){n++;if((r.score>=50)===(it.c==='L'))c++}});
+  return {c,n};
+}
+function diffText(ft,p){
+  if(!p.w)return 'kein klarer Unterschied';
+  const d=p.ml-p.mt;
+  return 'beim Lügen '+(ft.u?(d>0?'+':'−')+ft.u(Math.abs(d)):(d>0?'mehr':'weniger'));
+}
+
+function newItem(qq,c,now){item={q:qq,c,t0:now,S:[],A:[],jOn:0,vOn:0};jRun=0;vRun=0}
+const onsetOf=it=>{const o=[it.jOn,it.vOn].filter(Boolean);return o.length?Math.min(...o):0};
+
+function startProfile(){
+  if(phase!=='idle'||!fl||isFile()||!camStart)return;
+  const now=performance.now();
+  phase='prof';items=[];itemIdx=-1;item=null;profile=null;edges=null;
+  introUntil=now+INTRO;gapUntil=0;liveBtns(false);
+  $('sweep').hidden=false;$('stamp').hidden=true;$('tlw').hidden=true;step('on','','');
+  setQ('Profil','Gleich kommen 8 Fragen. Antworte auf jede laut mit „Ja“, auch wenn es gelogen ist.');
+  marks.push({id:markN++,t:now,l:'Profil'});tone(660,.12);
+}
+function tickProfile(now){
+  if(now<introUntil){setCd(`Start in ${Math.ceil((introUntil-now)/1000)}`);return}
+  if(!item){
+    if(now<gapUntil)return;
+    itemIdx++;if(itemIdx>=PROF.length){endProfile(now);return}
+    const P=PROF[itemIdx];newItem(P.q,P.c,now);
+    setQ(`Profil · Frage ${itemIdx+1} von ${PROF.length} · antworte mit „Ja“`,P.q);setCd('');
+    marks.push({id:markN++,t:now,l:'P'+(itemIdx+1)});return;
+  }
+  itemTick(now);
+}
+function itemTick(now){
+  const on=onsetOf(item);
+  setCd(on?'Antwort erkannt':'');
+  if((on&&now>=on+ITEM_AFTER)||now>=item.t0+ITEM_MAX)closeItem(now);
+}
+function closeItem(now){
+  const it=item;item=null;it.on=onsetOf(it);lastRT=it.on?(it.on-it.t0)/1000:null;
+  const f=feats(it,now);
+  if(phase==='prof'){items.push({c:it.c,f,S:it.S,t0:it.t0,end:now});gapUntil=now+GAP;setQ(`Profil · Frage ${itemIdx+1} von ${PROF.length}`,'Gut. Nächste Frage …');setCd('')}
+  else if(phase==='rec')answer(it,f,now);
+}
+function endProfile(now){
+  phase='idle';item=null;$('sweep').hidden=true;setCd('');liveBtns(true);
+  const ok=items.filter(i=>i.f),T=ok.filter(i=>i.c==='T');
+  if(T.length<3||ok.length-T.length<3){
+    profile=null;liveBtns(true);
+    stamp('mid','Profil fehlgeschlagen','Gesicht zu selten erkannt',3000);
+    setQ('Profil','Dein Gesicht war zu oft nicht im Bild. Rück näher, sorg für Licht von vorn und erstell das Profil noch einmal.');return;
+  }
+  const S=T.flatMap(i=>i.S.filter(x=>x.s).map(x=>x.s)),dur=T.reduce((a,i)=>a+(i.end-i.t0),0),bl=T.reduce((a,i)=>a+blinks.filter(t=>t>=i.t0&&t<=i.end).length,0);
+  makeBase(S,bl/(dur/60000));
+  profile=buildProfile(ok);const st=selfTest(ok);profile._st=st;
+  liveBtns(true);$('cal').textContent='Profil neu erstellen';
+  marks.push({id:markN++,t:now,l:'Profil fertig'});tone(990,.15);
+  step('done','on','');setQ('Frage',q);
+  stamp('ok','Profil fertig',st.n?`Selbsttest: ${st.c} von ${st.n} richtig zugeordnet`:'kaum Unterschiede gefunden',3200);
+  showProfile(profile,st);
+}
+function showProfile(P,st){
+  $('vTitle').textContent='Dein Lügen-Profil';$('vTitle').style.color='#8fe6ff';
+  $('vScore').textContent=st.n?`${st.c}/${st.n}`:'–';$('vUnit').textContent='Selbsttest';
+  $('vQ').textContent='So unterscheiden sich deine gelogenen „Ja“ von deinen ehrlichen:';
+  $('vWhy').textContent=P._sw<.3?'Zwischen Wahrheit und Lüge war kaum ein Unterschied messbar. Du bist ein Pokerface: Fragen werden dann nur mit deinen ehrlichen Antworten verglichen.'
+    :st.n&&st.c/st.n<=.5?'Im Selbsttest lag das Profil nicht besser als Raten. Ergebnisse sind bei dir eher Glückssache.'
+    :`Im Selbsttest hat das Profil ${st.c} von ${st.n} Antworten richtig als Wahrheit oder Lüge erkannt.`;
+  const rows=FT.filter(ft=>P[ft.k]).sort((a,b)=>P[b.k].w-P[a.k].w);
+  $('bars').innerHTML=rows.map(ft=>{const p=P[ft.k],d=cl(p.w/2.5);return `<div class="row"><span>${ft.n}</span><div class="track"><div class="fill" style="width:${Math.max(3,d*100).toFixed(0)}%;background:${d>.5?'#ff5c78':d>.2?'#f6e600':'#8fe6ff'}"></div></div><span class="v">${esc(diffText(ft,p))}</span></div>`}).join('');
+  $('tlw').hidden=true;
+}
+
+function ask(now){
+  if(phase!=='idle'||isFile()||!base)return;
+  phase='rec';recLive=[];liveBtns(false);
+  $('sweep').hidden=false;$('stamp').hidden=true;step('done','on','');
+  setQ('Frage · antworte mit Ja oder Nein',q);setCd('');
+  newItem(q,'?',now);marks.push({id:markN++,t:now,l:'Frage'});
+}
+function answer(it,f,now){
+  phase='ana';marks.push({id:markN++,t:now,l:'Ende'});
+  let r=null;
+  if(f){
+    const c=profile&&classify(f,profile);
+    if(c){
+      const parts=c.parts.sort((a,b)=>b.p.w-a.p.w).map(({ft,p,x,val})=>({n:ft.n,d:cl(x),w:p.w,txt:(x<.35?'wie Wahrheit':x<.65?'dazwischen':'wie Lüge')+(ft.u?' · '+ft.u(val):'')}));
+      const top=[...parts].sort((a,b)=>b.w*b.d-a.w*a.d)[0];
+      r={score:c.score,prof:true,parts,why:top&&top.d>.6?`Am deutlichsten wie deine Lügen: ${top.n}.`:c.score<35?'Deine Signale ähneln deinen ehrlichen Antworten.':'Die Signale sind gemischt.'};
+    }else{
+      const S=it.S.filter(x=>x.s).map(x=>x.s);
+      r=devResult(evaluate(S,blinkRate(it.t0,now)),'Ohne klares Lügen-Profil zählt die Abweichung von deinen ehrlichen Antworten. ');
+    }
+    r.rt=Number.isFinite(f.rt)?f.rt:null;
+  }
+  stamp('ana','Analyse läuft …',profile?'Vergleiche mit deinem Profil':'Vergleiche mit deinen Wahrheiten','');
+  [0,.12,.24,.36].forEach((a,i)=>tone(600+i*180,.08,'square',a));
+  setTimeout(()=>finish(r,it.q),1100);
+}
+
+/* ---------- Video-Datei: erste Sekunden = Ruhephase, Rest = Antwort ---------- */
 function startCal(){
   if(phase!=='idle'||!fl)return;
   phase='cal';calStart=performance.now();calS=[];calN=0;edges=null;
-  calMs=isFile()?Math.min(8000,isFinite(video.duration)?video.duration*350:8000):CAL_MS;
+  calMs=Math.min(8000,isFinite(video.duration)?video.duration*350:8000);
   ['cal','rec','next','use'].forEach(i=>$(i).disabled=true);
-  $('sweep').hidden=false;$('stamp').hidden=true;$('tlw').hidden=true;
-  step('on','','');
-  if(isFile())setQ('Video · Ruhephase',`Lerne das normale Gesicht aus den ersten ${Math.round(calMs/1000)} Sekunden …`);
-  else setQ('Ruhephase · sag die Wahrheit',CAL[0]);
-  marks.push({id:markN++,t:calStart,l:'Ruhe'});tone(660,.12);
+  $('sweep').hidden=false;$('stamp').hidden=true;$('tlw').hidden=true;step('on','','');
+  setQ('Video · Ruhephase',`Lerne das normale Gesicht aus den ersten ${Math.round(calMs/1000)} Sekunden …`);
+  marks.push({id:markN++,t:calStart,l:'Ruhe'});
 }
-
 function endCal(now){
   phase='idle';setCd('');$('sweep').hidden=true;
-  if(!isFile())$('cal').disabled=false;
   if(calS.length<20||calS.length/Math.max(1,calN)<.6){
-    setQ(isFile()?'Video':'Ruhephase',isFile()?'Am Anfang des Videos war kaum ein Gesicht zu sehen. Film frontal und gut beleuchtet, das ganze Gesicht im Bild.':'Dein Gesicht war zu selten im Bild. Rück näher, sorg für Licht von vorn und miss die Ruhephase noch einmal.');
-    stamp('mid','Kein Gesicht',isFile()?'anderes Video versuchen':'Ruhephase wiederholen',2800);base=null;
-    if(isFile())video.pause();
-    return;
+    setQ('Video','Am Anfang des Videos war kaum ein Gesicht zu sehen. Film frontal und gut beleuchtet, das ganze Gesicht im Bild.');
+    stamp('mid','Kein Gesicht','anderes Video versuchen',2800);base=null;video.pause();return;
   }
-  base={rate:blinkRate(calStart,now)};
-  for(const ch of CH){if(ch.k==='blink')continue;
-    const m=mean(calS,ch.k),sd=Math.sqrt(calS.reduce((a,s)=>a+(s[ch.k]-m)**2,0)/calS.length);
-    base[ch.k]={m,sd:Math.max(sd,m*.2,FLOOR[ch.k]),p:pct(calS,ch.k,.9)};
-    scale[ch.k]=Math.max(DEF[ch.k]*.25,m*2.2);
-  }
+  makeBase(calS,blinkRate(calStart,now));
   marks.push({id:markN++,t:now,l:'Ruhe fertig'});tone(990,.15);
-  if(isFile()){stamp('ok','Kalibriert','Antwort wird jetzt ausgewertet',1600);q='Video „'+fileName+'“';startRec(now);return}
-  $('cal').textContent='Ruhephase wiederholen';
-  ['rec','next','use'].forEach(i=>$(i).disabled=false);
-  step('done','on','');setQ('Frage',q);
-  stamp('ok','Kalibriert','Profil gespeichert · jetzt Fragen stellen',2200);
+  stamp('ok','Kalibriert','Antwort wird jetzt ausgewertet',1600);
+  q='Video „'+fileName+'“';
+  phase='rec';recStart=now;recS=[];recN=0;recLive=[];$('sweep').hidden=false;step('done','on','');
+  setQ('Video · Antwort','Die Antwort wird live ausgewertet …');marks.push({id:markN++,t:now,l:'Antwort'});
 }
-
-function startRec(now){
-  if(phase!=='idle'||!base)return;
-  phase='rec';recStart=now;recS=[];recN=0;recLive=[];
-  ['cal','next','use','rec'].forEach(i=>$(i).disabled=true);
-  if(!isFile()){$('rec').textContent='Stopp';$('stamp').hidden=true}else setQ('Video · Antwort','Die Antwort wird live ausgewertet …');
-  $('sweep').hidden=false;
-  step('done','on','');marks.push({id:markN++,t:now,l:isFile()?'Antwort':'Frage'});tone(880,.1);
-}
-
 function stopRec(now){
   if(phase!=='rec')return;
-  phase='ana';setCd('');$('rec').textContent='Antwort aufnehmen';$('rec').disabled=true;
-  marks.push({id:markN++,t:now,l:'Ende'});
-  const ok=recS.length>=10&&recS.length/Math.max(1,recN)>=.5,r=ok?evaluate(recS,blinkRate(recStart,now)):null,qq=q;
+  phase='ana';setCd('');marks.push({id:markN++,t:now,l:'Ende'});
+  const ok=recS.length>=10&&recS.length/Math.max(1,recN)>=.5,r=ok?devResult(evaluate(recS,blinkRate(recStart,now))):null;
   stamp('ana','Analyse läuft …','Vergleiche mit Ruhephase','');
   [0,.12,.24,.36].forEach((a,i)=>tone(600+i*180,.08,'square',a));
-  setTimeout(()=>finish(r,qq),1100);
+  setTimeout(()=>finish(r,q),1100);
 }
 
 function finish(r,qq){
   phase='idle';$('sweep').hidden=true;
-  if(!isFile())['cal','rec','next','use'].forEach(i=>$(i).disabled=false);
+  if(!isFile())liveBtns(true);
   if(!r){
-    stamp('mid','Kein Gesicht','Antwort wiederholen',2600);
-    $('vTitle').textContent='Kein Gesicht erkannt';$('vTitle').style.color='var(--mute)';$('vScore').textContent='–';
+    stamp('mid','Kein Gesicht','nochmal versuchen',2600);
+    $('vTitle').textContent='Kein Gesicht erkannt';$('vTitle').style.color='var(--mute)';$('vScore').textContent='–';$('vUnit').textContent='';
     $('vQ').textContent='Während der Antwort war das Gesicht zu selten im Bild. Versuch es noch einmal.';$('vWhy').textContent='';$('bars').innerHTML='';$('tlw').hidden=true;
     return;
   }
-  const Z=zone(r.score);
-  stamp(Z.k,Z.t,`Abweichung ${r.score} / 100`,isFile()?0:3600);
-  $('vTitle').textContent=Z.t;$('vTitle').style.color=Z.c;$('vScore').textContent=r.score;
-  $('vQ').textContent=isFile()?qq:'„'+qq+'“';
-  const top=[...r.parts].sort((a,b)=>b.w*b.d-a.w*a.d)[0];
-  $('vWhy').textContent=top.d>.2?`Am stärksten abweichend: ${top.n} (${lvl(top.d)}).`:'Kaum Abweichungen gegenüber der Ruhephase.';
-  $('bars').innerHTML=r.parts.map(p=>`<div class="row"><span>${p.n}</span><div class="track"><div class="fill" style="width:${Math.max(3,p.d*100).toFixed(0)}%;background:${p.d>.66?'#ff5c78':p.d>.33?'#f6e600':'#8fe6ff'}"></div></div><span class="v">${p.k==='blink'?`${Math.round(p.val)} /min · Ruhe ${Math.round(p.ref)}`:lvl(p.d)}</span></div>`).join('');
+  const Z=zone(r.score,r.prof);
+  stamp(Z.k,Z.t,r.prof?`ähnelt deinen Lügen zu ${r.score} %`:`Abweichung ${r.score} / 100`,isFile()?0:3600);
+  $('vTitle').textContent=Z.t;$('vTitle').style.color=Z.c;$('vScore').textContent=r.score;$('vUnit').textContent=r.prof?'% wie deine Lügen':'von 100';
+  $('vQ').textContent=(isFile()?qq:'„'+qq+'“')+(r.rt!=null?` · Antwortzeit ${num(r.rt,2)} s`:'');
+  $('vWhy').textContent=r.why;
+  $('bars').innerHTML=r.parts.map(p=>`<div class="row"><span>${esc(p.n)}</span><div class="track"><div class="fill" style="width:${Math.max(3,p.d*100).toFixed(0)}%;background:${p.d>.66?'#ff5c78':p.d>.33?'#f6e600':'#8fe6ff'}"></div></div><span class="v">${esc(p.txt)}</span></div>`).join('');
   let L=recLive;if(L.length>120){const f=L.length/120;L=Array.from({length:120},(_,i)=>L[Math.floor(i*f)])}
   $('tl').innerHTML=L.map(v=>`<i style="height:${Math.max(3,v)}%;background:${zone(v).c}"></i>`).join('');$('tlw').hidden=L.length<2;
-  log.unshift({q:qq,score:r.score,t:Z.t,c:Z.c});
+  log.unshift({q:qq,score:r.score,t:Z.t,c:Z.c,u:r.prof?'%':''});
   $('log').innerHTML=log.map(e=>`<li><b class="badge" style="background:${e.c}">${e.score}</b><span><span class="lq">${esc(e.q)}</span><span class="mute">${e.t}</span></span></li>`).join('');
   step('done','done','on');
-  if(isFile())setQ('Video · Ergebnis',`${Z.t}: Abweichung ${r.score} von 100.`);
+  if(isFile())setQ('Video · Ergebnis',`${Z.t}: Abweichung ${r.score} von 100.`);else{setQ('Frage',q)}
   if(Z.k==='bad'){tone(130,.7,'sawtooth');tone(98,.7,'sawtooth')}else if(Z.k==='ok'){tone(880,.15);tone(1320,.25,'sine',.15)}else tone(520,.3,'triangle');
 }
 
@@ -651,55 +862,51 @@ function replay(){
   if(!isFile()||phase!=='idle')return;
   resetRun();video.currentTime=0;video.play().then(()=>startCal()).catch(e=>msg(errText(e),true));
 }
-
 video.addEventListener('ended',()=>{
   if(!isFile())return;const now=performance.now();
   if(phase==='rec')stopRec(now);
   else if(phase==='cal'){phase='idle';$('sweep').hidden=true;setCd('');setQ('Video','Das Video endet schon in der Ruhephase. Nach den ersten Sekunden muss noch eine Antwort kommen.');stamp('mid','Video zu kurz','nach der Ruhephase fehlt die Antwort',3200)}
 });
 
-function nextQ(){qi=(qi+1)%Q.length;q=Q[qi];setQ('Frage',q)}
+function nextQ(){qi=(qi+1)%Q.length;q=Q[qi];if(phase==='idle')setQ('Frage',q)}
 
-function syncAct(now){
+function syncAct(){
   const a=$('act');let t,c='pri',d;
-  if(phase==='cal'){t=isFile()?'Video wird analysiert …':'Kalibriere …';d=true}
-  else if(phase==='rec'){if(isFile()){t='Video wird analysiert …';d=true}else{t='Stopp';d=now-recStart<MIN_REC}}
+  if(phase==='prof'){t='Profil läuft …';d=true}
+  else if(phase==='cal'||(phase==='rec'&&isFile())){t='Video wird analysiert …';d=true}
+  else if(phase==='rec'){t='Antwort läuft …';d=true}
   else if(phase==='ana'){t='Analyse …';d=true}
   else if(isFile()){t='Nochmal analysieren';d=!video.src}
-  else if(base){t='Antwort aufnehmen';c='red';d=false}
-  else{t='Ruhephase messen';d=!camStart}
+  else if(base){t='Frage stellen';c='red';d=false}
+  else{t='Profil erstellen';d=!camStart}
   if(a.textContent!==t)a.textContent=t;if(a.disabled!==d)a.disabled=d;if(a.className!=='btn '+c)a.className='btn '+c;
 }
 
 function hud(now){
-  const t0=Math.max(camStart,now-20000),bpm=face&&now-t0>3000?Math.round(blinkRate(t0,now)):null,s=face?lastS:null,f=v=>s?v.toFixed(2):'–';
-  const st=phase==='cal'?'Kalibrierung':phase==='rec'?(isFile()?'Video-Analyse':'Aufnahme'):phase==='ana'?'Analyse':!face?'Suche Gesicht':base?'Bereit':'Nicht kalibriert';
-  const rows=[['Personen',face?'1':'0',1],['Status',st,1],['Blinzeln',bpm===null?'–':bpm+' /min',2],['Blick',f(s&&s.gaze),0],['Lippen',f(s&&s.lips),0],['Brauen',f(s&&s.brows),0],['Stress',base?Math.round(live)+' %':'–',2],['Zeit',camStart?Math.floor((now-camStart)/1000)+' s':'–',0],['Erfasste Punkte',pts.toLocaleString('de-DE'),1],['Pos (x/y/z)',face?pos:'–',0]];
+  const t0=Math.max(camStart,now-20000),bpmB=face&&now-t0>3000?Math.round(blinkRate(t0,now)):null,s=face?lastS:null,f=v=>s?v.toFixed(2):'–';
+  const st=phase==='prof'?'Profil':phase==='cal'?'Kalibrierung':phase==='rec'?(isFile()?'Video-Analyse':'Antwort'):phase==='ana'?'Analyse':!face?'Suche Gesicht':profile?'Bereit':'Kein Profil';
+  const rows=[['Personen',face?'1':'0',1],['Status',st,1],['Puls',bpm?Math.round(bpm)+' bpm':face?'misst …':'–',2],['Blinzeln',bpmB===null?'–':bpmB+' /min',1],
+    ['Stimme',an?(aLast.v?(aLast.f0?Math.round(aLast.f0)+' Hz':'spricht'):'still'):'aus',0],['Antwortzeit',lastRT!=null?num(lastRT,2)+' s':'–',1],
+    ['Blick',f(s&&s.gaze),0],['Lippen',f(s&&s.lips),0],['Stress',base?Math.round(live)+' %':'–',2],['Erfasste Punkte',pts.toLocaleString('de-DE'),1],['Pos (x/y/z)',face?pos:'–',0]];
   $('rd').innerHTML=rows.map(([k,v,keep])=>`<div class="${keep?keep>1?'m':'':'x'}">${k}: <b${k==='Stress'&&base?` style="color:${zone(live).c}"`:''}>${esc(v)}</b></div>`).join('');
   $('bin').textContent=[34,32,28,20].map(l=>Array.from({length:l},()=>Math.random()<.5?0:1).join('')).join('\n');
   const tg=$('tag'),dot=$('dot');
   if(!camStart){tg.textContent=camOK?'Kamera aus':'Kein Video';dot.className='dot'}
   else if(isFile()){tg.textContent=`Video ${mmss(video.currentTime*1000)} / ${isFinite(video.duration)?mmss(video.duration*1000):'--:--'}`;dot.className=phase==='rec'||phase==='cal'?'dot rec':face?'dot on':'dot'}
-  else if(phase==='rec'){tg.textContent='Rec '+mmss(now-recStart);dot.className='dot rec'}
-  else if(phase==='cal'){tg.textContent='Kalibrierung';dot.className='dot rec'}
-  else{tg.textContent=face?'Live · Gesicht erfasst':'Live · kein Gesicht';dot.className=face?'dot on':'dot'}
+  else if(phase==='rec'||phase==='prof'){tg.textContent=(phase==='prof'?'Profil':'Rec')+(an?' · Mikro an':'');dot.className='dot rec'}
+  else{tg.textContent=(face?'Live · Gesicht erfasst':'Live · kein Gesicht')+(an?' · Mikro':'');dot.className=face?'dot on':'dot'}
 }
 
 function tick(now){
-  syncAct(now);
-  if(phase==='cal'){
-    const e=isFile()?video.currentTime*1000:now-calStart;
-    if(!isFile()){const i=Math.min(CAL.length-1,Math.floor(e/(calMs/CAL.length)));if($('qtext').textContent!==CAL[i])$('qtext').textContent=CAL[i]}
-    setCd(`noch ${Math.max(0,Math.ceil((calMs-e)/1000))} s`);
-    if(e>=calMs)endCal(now);
-  }else if(phase==='rec'){
-    const e=now-recStart;
-    if(isFile())setCd(mmss(video.currentTime*1000));
-    else{setCd(e<MIN_REC?'weiterreden …':mmss(e));$('rec').disabled=e<MIN_REC;if(e>=MAX_REC)stopRec(now)}
-  }
+  syncAct();
+  if(phase==='prof')tickProfile(now);
+  else if(phase==='rec'&&!isFile()&&item)itemTick(now);
+  else if(phase==='cal'&&isFile()){const e=video.currentTime*1000;setCd(`noch ${Math.max(0,Math.ceil((calMs-e)/1000))} s`);if(e>=calMs)endCal(now)}
+  else if(phase==='rec'&&isFile())setCd(mmss(video.currentTime*1000));
   while(hist.length&&hist[0].t<now-SPAN-1000)hist.shift();
-  while(blinks.length&&blinks[0]<now-60000)blinks.shift();
+  while(blinks.length&&blinks[0]<now-120000)blinks.shift();
   while(marks.length&&marks[0].t<now-SPAN-1000)marks.shift();
+  if(now-lastBpm>1000){lastBpm=now;calcBpm(now)}
   if(now-lastUI<250)return;lastUI=now;
   if(base){
     const w=hist.filter(h=>h.s&&h.t>now-3000).map(h=>h.s);
@@ -712,19 +919,19 @@ function tick(now){
   hud(now);
 }
 
-const disp=(k,v)=>k==='blink'?Math.min(1,v):1-Math.exp(-v/scale[k]);
+const disp=(k,v)=>k==='blink'||k==='voice'||k==='pulse'?cl(v):1-Math.exp(-v/scale[k]);
 function draw(now){
   if(!SW)return;
   sx.setTransform(dpr,0,0,dpr,0,0);
   sx.fillStyle='#0b1d45';sx.fillRect(0,0,SW,SH);
-  const pw=SW-LW,lh=SH/CH.length,X=t=>LW+pw-(now-t)/SPAN*pw;
+  const pw=SW-LW,lh=SH/LANES.length,X=t=>LW+pw-(now-t)/SPAN*pw;
   sx.lineWidth=1;
   for(let t=Math.floor((now-SPAN)/500)*500;t<=now;t+=500){
     const x=Math.round(X(t))+.5;if(x<LW)continue;
     sx.strokeStyle=t%2000===0?'rgba(143,230,255,.2)':'rgba(143,230,255,.07)';sx.beginPath();sx.moveTo(x,0);sx.lineTo(x,SH);sx.stroke();
   }
   sx.font='600 13px "JetBrains Mono", monospace';sx.textBaseline='middle';
-  CH.forEach((ch,i)=>{
+  LANES.forEach((ch,i)=>{
     const y0=i*lh;
     if(i){sx.strokeStyle='rgba(143,230,255,.16)';sx.beginPath();sx.moveTo(0,Math.round(y0)+.5);sx.lineTo(SW,Math.round(y0)+.5);sx.stroke()}
     sx.fillStyle=ch.c;sx.fillRect(10,y0+lh/2-4,8,8);
@@ -732,7 +939,7 @@ function draw(now){
   });
   sx.strokeStyle='rgba(143,230,255,.3)';sx.beginPath();sx.moveTo(LW-.5,0);sx.lineTo(LW-.5,SH);sx.stroke();
   if(!hist.length){sx.fillStyle='#8fa6d6';sx.textAlign='center';sx.fillText('KEIN SIGNAL',LW+pw/2,SH/2);sx.textAlign='start';return}
-  CH.forEach((ch,i)=>{
+  LANES.forEach((ch,i)=>{
     const by=(i+1)*lh-lh*.14,amp=lh*.72;let pen=false,last=null;
     sx.strokeStyle=ch.c;sx.lineWidth=1.8;sx.lineJoin='round';sx.shadowColor=ch.c;sx.shadowBlur=6;sx.beginPath();
     for(const h of hist){
@@ -751,15 +958,16 @@ function draw(now){
     sx.strokeStyle='#f6e600';sx.setLineDash([4,3]);sx.beginPath();sx.moveTo(x,0);sx.lineTo(x,SH);sx.stroke();sx.setLineDash([]);
     sx.fillStyle='#f6e600';sx.fillText(m.l.toUpperCase(),x+4,4+(m.id%2)*16);
   }
-  /* kleine Herzschlag-Kurve im HUD */
+  /* Herzschlag-Kurve im HUD: das Pulssignal */
   wx.clearRect(0,0,220,52);wx.strokeStyle='#fff';wx.lineWidth=2;wx.beginPath();let p=false;
-  for(const h of hist){const x=220-(now-h.t)/4000*220;if(x<0)continue;const v=h.s?Math.max(h.s.blink,disp('micro',h.s.micro)):0,y=44-v*38;if(p)wx.lineTo(x,y);else{wx.moveTo(x,y);p=true}}
+  for(const h of hist){const x=220-(now-h.t)/4000*220;if(x<0)continue;const v=h.s?h.s.pulse:.5,y=48-v*44;if(p)wx.lineTo(x,y);else{wx.moveTo(x,y);p=true}}
   wx.stroke();
 }
 
 function loop(){
   requestAnimationFrame(loop);
   const now=performance.now();
+  if(an)audio(now);
   if(fl&&camStart&&video.readyState>=2&&!video.paused&&video.currentTime!==lastVT){
     lastVT=video.currentTime;
     if(ov.width!==video.videoWidth||ov.height!==video.videoHeight){ov.width=video.videoWidth;ov.height=video.videoHeight;edges=null}
@@ -778,16 +986,15 @@ const pick=e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(f)
 $('go').addEventListener('click',()=>{tone(1,.01);boot('cam')});
 $('file').addEventListener('change',pick);
 $('fileCap').addEventListener('change',pick);
-$('cal').addEventListener('click',startCal);
-$('rec').addEventListener('click',()=>{const now=performance.now();if(phase==='rec')stopRec(now);else startRec(now)});
-$('act').addEventListener('click',()=>{const now=performance.now();if(isFile())replay();else if(phase==='rec')stopRec(now);else if(phase==='idle'){if(base)startRec(now);else startCal()}});
+$('cal').addEventListener('click',startProfile);
+$('rec').addEventListener('click',()=>ask(performance.now()));
+$('act').addEventListener('click',()=>{const now=performance.now();if(isFile())replay();else if(phase==='idle'){if(base)ask(now);else startProfile()}});
 $('next').addEventListener('click',nextQ);
-$('use').addEventListener('click',()=>{const v=$('own').value.trim();if(v&&phase==='idle'&&base&&!isFile()){q=v;setQ('Deine Frage',v)}});
+$('use').addEventListener('click',()=>{const v=$('own').value.trim();if(v&&phase==='idle'&&!isFile()){q=v;setQ('Deine Frage',v)}});
 $('own').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('use').click()}});
 addEventListener('keydown',e=>{
   if(e.code!=='Space'||isFile()||e.target.closest('input,button,textarea,label'))return;
-  e.preventDefault();const now=performance.now();
-  if(phase==='rec'&&now-recStart>=MIN_REC)stopRec(now);else if(phase==='idle'&&base)startRec(now);
+  e.preventDefault();if(phase==='idle'&&base)ask(performance.now());
 });
 hud(performance.now());
 requestAnimationFrame(loop);
