@@ -271,7 +271,7 @@ footer{background:var(--deep);font-size:14px;color:var(--mute)}
       <dt><i style="background:#f6e600"></i>Kopfbewegung</dt><dd>Wie unruhig sich der Kopf bewegt.</dd>
       <dt><i style="background:#ffb15c"></i>Mikromimik</dt><dd>Kurze, schnelle Veränderungen über alle erkannten Gesichtsmuskeln hinweg.</dd>
     </dl>
-    <p class="mute" style="margin-top:6px">Die sechs Abweichungen werden gewichtet zu einem Wert von 0 bis 100 addiert. Unter 30: wirkt ehrlich. 30 bis 54: unklar. Ab 55: verdächtig.</p>
+    <p class="mute" style="margin-top:6px">Die sechs Abweichungen werden gewichtet zu einem Wert von 0 bis 100 addiert. Unter 20: wirkt ehrlich. 20 bis 39: unklar. Ab 40: verdächtig. Der Detektor ist empfindlich eingestellt: Er zählt auch kurze Ausschläge und schlägt schon bei einem einzigen starken Signal an, deshalb manchmal auch bei der Wahrheit.</p>
   </div>
   <div>
     <h2>Warum das kein Beweis ist</h2>
@@ -322,11 +322,12 @@ let SW=0,SH=0,dpr=1,camW=0,camH=0,ac=null;
 
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const mean=(S,k)=>S.reduce((a,s)=>a+s[k],0)/S.length;
+const pct=(S,k,q)=>{const v=S.map(s=>s[k]).sort((a,b)=>a-b);return v[Math.min(v.length-1,Math.floor(q*v.length))]};
 const msg=(t,err)=>{$('msg').textContent=t;$('msg').className='msg'+(err?' err':'')};
 const setQ=(l,t)=>{$('qlbl').textContent=l;$('qtext').textContent=t};
 const setCd=t=>{if($('cd').textContent!==t)$('cd').textContent=t};
 const step=(a,b,c)=>[a,b,c].forEach((v,i)=>$('s'+(i+1)).className=v);
-const zone=s=>s<30?{t:'Wirkt ehrlich',c:'#8fe6ff',k:'ok'}:s<55?{t:'Unklar',c:'#f6e600',k:'mid'}:{t:'Verdächtig',c:'#ff5c78',k:'bad'};
+const zone=s=>s<20?{t:'Wirkt ehrlich',c:'#8fe6ff',k:'ok'}:s<40?{t:'Unklar',c:'#f6e600',k:'mid'}:{t:'Verdächtig',c:'#ff5c78',k:'bad'};
 const lvl=d=>d<.15?'normal':d<.4?'leicht erhöht':d<.7?'erhöht':'stark erhöht';
 const mmss=ms=>{const s=Math.max(0,Math.floor(ms/1000));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
 const COL=I=>I<.4?[143,230,255]:I<.7?[246,230,0]:[255,61,94];
@@ -538,7 +539,7 @@ function frame(r,now){
   lastS=s;hist.push({t:now,s});
   if(phase==='cal')calS.push(s);else if(phase==='rec')recS.push(s);
   /* Stärke je Region: schnell hoch, langsam runter */
-  const zt=(k,v)=>Math.min(1,base?Math.max(0,(v-base[k].m)/base[k].sd)/2.5:disp(k,v));
+  const zt=(k,v)=>Math.min(1,base?Math.max(0,(v-base[k].m)/base[k].sd)/1.8:disp(k,v));
   const T={brows:zt('brows',s.brows),eyes:Math.max(bl>.5?1:0,zt('gaze',s.gaze)),head:zt('head',s.head),mouth:zt('lips',s.lips)};
   for(const k in RI)RI[k]+=(T[k]-RI[k])*(T[k]>RI[k]?.35:.07);
   $('mk').setAttribute('transform',`translate(${(Math.min(1,Math.max(0,mirror?1-n.x:n.x))*300).toFixed(1)} 0)`);
@@ -550,11 +551,14 @@ function blinkRate(t0,t1){const m=(t1-t0)/60000;return m>0?blinks.filter(t=>t>=t
 function evaluate(S,rate){
   const parts=CH.map(ch=>{
     let z,val,ref;
-    if(ch.k==='blink'){val=rate;ref=base.rate;z=Math.abs(rate-base.rate)/Math.max(6,base.rate*.5)}
-    else{val=mean(S,ch.k);ref=base[ch.k].m;z=(val-ref)/base[ch.k].sd}
-    return {...ch,z,val,ref,d:Math.min(1,Math.max(0,z)/2.5)};
+    /* empfindlich: Mittelwert UND kurze Ausschläge (90. Perzentil) zählen */
+    if(ch.k==='blink'){val=rate;ref=base.rate;z=Math.abs(rate-base.rate)/Math.max(4,base.rate*.35)/1.5}
+    else{const B=base[ch.k];val=mean(S,ch.k);ref=B.m;z=Math.max((val-ref)/B.sd/1.5,(pct(S,ch.k,.9)-B.p)/B.sd/2)}
+    return {...ch,z,val,ref,d:Math.min(1,Math.max(0,z))};
   });
-  return {parts,score:Math.round(100*parts.reduce((a,p)=>a+p.w*p.d,0))};
+  /* ein einzelnes starkes Signal reicht schon für einen hohen Wert */
+  const sum=parts.reduce((a,p)=>a+p.w*p.d,0),top=Math.max(...parts.map(p=>p.d));
+  return {parts,score:Math.round(100*(.6*sum+.4*top))};
 }
 
 function stamp(cls,t,s,ms){
@@ -588,7 +592,7 @@ function endCal(now){
   base={rate:blinkRate(calStart,now)};
   for(const ch of CH){if(ch.k==='blink')continue;
     const m=mean(calS,ch.k),sd=Math.sqrt(calS.reduce((a,s)=>a+(s[ch.k]-m)**2,0)/calS.length);
-    base[ch.k]={m,sd:Math.max(sd,m*.2,FLOOR[ch.k])};
+    base[ch.k]={m,sd:Math.max(sd,m*.2,FLOOR[ch.k]),p:pct(calS,ch.k,.9)};
     scale[ch.k]=Math.max(DEF[ch.k]*.25,m*2.2);
   }
   marks.push({id:markN++,t:now,l:'Ruhe fertig'});tone(990,.15);
@@ -640,7 +644,7 @@ function finish(r,qq){
   $('log').innerHTML=log.map(e=>`<li><b class="badge" style="background:${e.c}">${e.score}</b><span><span class="lq">${esc(e.q)}</span><span class="mute">${e.t}</span></span></li>`).join('');
   step('done','done','on');
   if(isFile())setQ('Video · Ergebnis',`${Z.t}: Abweichung ${r.score} von 100.`);
-  if(r.score>=55){tone(130,.7,'sawtooth');tone(98,.7,'sawtooth')}else if(r.score<30){tone(880,.15);tone(1320,.25,'sine',.15)}else tone(520,.3,'triangle');
+  if(Z.k==='bad'){tone(130,.7,'sawtooth');tone(98,.7,'sawtooth')}else if(Z.k==='ok'){tone(880,.15);tone(1320,.25,'sine',.15)}else tone(520,.3,'triangle');
 }
 
 function replay(){
