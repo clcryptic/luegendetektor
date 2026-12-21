@@ -1,16 +1,15 @@
-# Lügendetektor
+# Gesichts-Scanner
 
-Live-Mimik-Analyse im Browser: Die Webcam (oder ein hochgeladenes Video) wird mit MediaPipe Face Landmarker ausgewertet. Vor dem Start lernt die Seite ein persönliches Lügen-Profil aus 8 Ja-Fragen (4 wahr, 4 gelogen) und vergleicht danach jede Antwort damit: Antwortzeit, Blinzeln, Blick, Lippen, Brauen, Kopfbewegung, Mikromimik, Stimme (Mikrofon) und Puls (Hautfarbe).
+Gesichtsanalyse im Browser mit MediaPipe Face Landmarker, mit Webcam, Video oder Foto. Zwei Modi:
 
-**Seite öffnen:** https://simonclaudesub-netizen.github.io/luegendetektor/
+- **Lippen lesen:** Du lernst ein paar Wörter an (jedes zweimal lautlos mit dem Mund formen). Danach erkennt die Seite, welches dieser Wörter du formst, und zeigt live die Mundform (A, O, U, M/B/P …).
+- **Face-Rating 1–10:** Misst Symmetrie und Proportionen (Gesichtsdrittel, Augenabstand, Augenneigung, Kieferbreite, Lippen, Nase, Gesichtsform) und verrechnet sie zu einer Note.
 
-## So funktioniert's
+**Seite öffnen:** https://simonclaudesub-netizen.github.io/luegendetektor/ (Modus direkt: `#lippen` oder `#rating`)
 
-- **Live-Kamera:** Kamera und Mikrofon erlauben, „Profil erstellen“ und alle 8 Fragen laut mit „Ja“ beantworten, auch wenn es gelogen ist. Danach Fragen stellen (Knopf im Bild oder Leertaste) und mit Ja oder Nein antworten.
-- **Video:** Hochladen oder auf dem Handy aufnehmen. Die ersten Sekunden (höchstens 8) sind die Ruhephase, der Rest wird als Antwort ausgewertet. Am Ende kommt das Urteil.
-
-Das Kamerabild bleibt im Browser. Beim Start werden Programm und Gesichtsmodell (etwa 4 MB) von jsDelivr und Google geladen.
+Kamerabild und Fotos bleiben im Browser. Beim Start werden Programm und Gesichtsmodell (etwa 4 MB) von jsDelivr und Google geladen. Angelernte Wörter werden nur im eigenen Browser gespeichert.
 
 ## Wichtig
 
-Zum Spaß gedacht. Mimik verrät Lügen nicht zuverlässig, auch echte Polygraphen nicht. Der Wert zeigt nur, wie stark sich das Gesicht gegenüber der Ruhephase verändert.
+- Lippenlesen erkennt nur angelernte Wörter. Wörter, die gleich aussehen (M, B und P zum Beispiel), werden leicht verwechselt.
+- Schönheit ist subjektiv. Die Idealwerte stammen aus Kunst-Kanons und Schönheitsforen, nicht aus gesicherter Wissenschaft. Licht, Kamerawinkel und Abstand verändern die Note deutlich. Bitte nur das eigene Gesicht scannen oder das von Leuten, die einverstanden sind.
