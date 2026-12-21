@@ -236,7 +236,7 @@ footer{background:var(--deep);font-size:14px;color:var(--mute)}
       <div class="mon"><canvas id="strip" aria-label="Kurven der Mundbewegung der letzten zwölf Sekunden"></canvas></div>
     </div>
   </div>
-  <p class="hint">Anlernen: Jedes Wort wird zweimal abgefragt. Forme es deutlich mit dem Mund, gern lautlos, und schließ danach kurz die Lippen. Beim Lesen erkennt die Seite nur Wörter aus deinem Wortschatz. Angelernte Wörter bleiben in diesem Browser gespeichert.</p>
+  <p class="hint">So geht's: Nach jedem Countdown hast du 2 Sekunden, um das Wort deutlich mit dem Mund zu formen, gern lautlos und etwas übertrieben. Jedes Wort wird zweimal angelernt. Beim Lesen kommt der Countdown immer wieder, bis du stoppst. Erkannt werden nur Wörter aus deinem Wortschatz. Angelernte Wörter bleiben in diesem Browser gespeichert.</p>
 </div></section>
 
 <section class="band ctl" id="pRate" hidden><div class="wrap">
@@ -268,8 +268,8 @@ footer{background:var(--deep);font-size:14px;color:var(--mute)}
     <h2>Lippen lesen</h2>
     <p>Die Seite verfolgt die Punkte rund um Lippen und Kiefer und misst in jedem Bild Öffnung, Breite, Rundung und ob die Lippen geschlossen sind. Daraus ergibt sich live die Mundform, zum Beispiel A, O, U oder M/B/P.</p>
     <ol>
-      <li>Wörter anlernen: Jedes Wort zweimal deutlich mit dem Mund formen.</li>
-      <li>Lesen starten: Ein angelerntes Wort formen, danach kurz die Lippen schließen.</li>
+      <li>Wörter anlernen: Nach jedem Countdown das angezeigte Wort deutlich mit dem Mund formen, jedes zweimal.</li>
+      <li>Lesen starten: Nach jedem Countdown eins der angelernten Wörter formen.</li>
       <li>Die Seite vergleicht die Bewegung mit deinen Vorlagen und zeigt das ähnlichste Wort.</li>
     </ol>
     <p class="mute">Freies Lippenlesen ohne Ton ist sehr schwer, auch geübte Menschen verstehen so nur einen Teil der Wörter. Hier werden nur angelernte Wörter erkannt. Wörter, die gleich aussehen, verwechselt die Seite leicht, etwa „Mama“ und „Papa“, weil M, B und P von außen gleich aussehen.</p>
@@ -295,8 +295,9 @@ const LIP_IN=[78,191,80,81,82,13,312,311,310,415,308,324,318,402,317,14,87,178,8
 const MOUTH_K=['jawOpen','mouthClose','mouthFunnel','mouthPucker','mouthSmile','mouthStretch','mouthRollLower','mouthRollUpper','mouthShrugLower','mouthShrugUpper','mouthPress','mouthUpperUp','mouthLowerDown'];
 const MW=[1.5,1,1.2,1.2,1,1,1,1,.8,.8,1,1,1,1.5,1.5]; /* Gewichte, die letzten zwei: Öffnung, Breite */
 const LANES=[{k:'open',n:'Öffnung',c:'#8fe6ff'},{k:'width',n:'Breite',c:'#f6e600'},{k:'round',n:'Rundung',c:'#c9a8ff'},{k:'shut',n:'Lippen zu',c:'#ffa3c4'},{k:'act',n:'Aktivität',c:'#ffffff'}];
-const DEF_WORDS=['Ja','Nein','Hallo','Danke','Pizza','Tschüss'];
-const KEY='gesichts-scanner-lippen-v1';
+const DEF_WORDS=['Ja','Nein','Oma','Pizza','Uhu'];
+const KEY='gesichts-scanner-lippen-v2';
+const COUNT=1500,REC=2000;
 const PAIRS=[[33,263],[133,362],[159,386],[145,374],[70,300],[105,334],[107,336],[234,454],[93,323],[132,361],[58,288],[172,397],[136,365],[150,379],[149,378],[176,400],[148,377],[61,291],[40,270],[91,321],[129,358],[98,327],[50,280],[205,425],[116,345],[21,251],[54,284],[103,332],[67,297],[109,338]];
 const MID=[10,151,9,8,168,6,197,195,5,4,1,2,0,17,18,200,199,175,152];
 const num=(v,d)=>v.toFixed(d).replace('.',',');
@@ -318,7 +319,7 @@ const video=$('vid'),img=$('img'),ov=$('ov'),cv=$('strip'),sx=cv.getContext('2d'
 let fl=null,octx=null,edges=null,bb=null,booting=false,src='',mirror=false,camStart=0,lastVT=-1,lastImg=0,face=false,pts=0,prevT=0;
 let app=location.hash==='#rating'?'rate':'lips',stampT=0,ac=null,SW=0,SH=0,dpr=1,camW=0,camH=0,lastUI=0;
 /* Lippen */
-let words=[],lip='idle',rest=null,restF=[],restW=.4,noise=.05,actOn=.16,actOff=.11,aSm=0,pre=[],seg=null,onRun=0,tq=[],tCur=null,tSince=0,typical=.15,trans=[],lastRead=null,vis={v:'–',n:'–'},lhist=[],segs=[],mstat={op:0,wr:1,a:0};
+let words=[],lip='idle',rest=null,restF=[],restW=.4,restRange=.1,noiseE=.01,aSm=0,prevF=null,win=null,tq=[],tCur=null,typical=.15,trans=[],lastRead=null,vis={v:'–',n:'–'},lhist=[],segs=[],mstat={op:0,wr:1,a:0};
 /* Rating */
 let rate='idle',scanStart=0,scanF=[],lastRF=null,lastScore=null,rhist=[],live={};
 
@@ -494,84 +495,112 @@ function viseme(m){
   return {v:'E',n:'E'};
 }
 function startRest(){lip='rest';restF=[];setQ('Lippen lesen · Kalibrierung','Mund entspannt schließen und kurz still halten …');setCd('');renderWords()}
-function stopLips(){if(lip==='train'||lip==='read'){lip='idle';tCur=null;tq=[];seg=null}$('sweep').hidden=true;renderWords()}
+function stopLips(){if(lip==='train'||lip==='read'){lip='idle';tCur=null;tq=[];win=null}$('sweep').hidden=true;renderWords()}
 function startTrain(list){
-  if(!camStart||src==='img'||lip==='rest')return;
-  tq=[];for(const i of list){words[i].reps=[];for(let r=0;r<2;r++)tq.push({w:i,r})}
+  if(!camStart||src==='img'||lip==='rest'||!rest)return;
+  tq=[];for(const i of list){words[i].reps=[];for(let r=0;r<2;r++)tq.push({w:i,r,tries:0})}
   if(!tq.length)return;
-  lip='train';seg=null;$('sweep').hidden=false;$('stamp').hidden=true;nextPrompt();renderWords();tone(660,.12);
+  lip='train';tCur=null;$('sweep').hidden=false;$('stamp').hidden=true;tone(660,.12);nextPrompt(performance.now(),false);
 }
-function nextPrompt(){
-  tCur=tq.shift()||null;
+/* Jede Aufnahme: Countdown, dann feste Aufnahmezeit. Keine Schwellen, die zum Gesicht passen müssen. */
+function startWin(now){win={ph:'count',t:now,F:[],V:[]}}
+function nextPrompt(now,retry){
+  if(!retry||!tCur)tCur=tq.shift()||null;
   if(!tCur){finishTrain();return}
-  const w=words[tCur.w];tSince=performance.now();
-  setQ(`Anlernen · ${w.w} · ${tCur.r+1}. Mal`,`Forme lautlos: ${w.w.toUpperCase()}`);setCd('danach Lippen schließen');renderWords();
+  const w=words[tCur.w];
+  setQ(`Anlernen · ${tCur.r+1}. von 2 Mal`,`Gleich lautlos formen: ${w.w.toUpperCase()}`);
+  startWin(now);renderWords();
 }
 function finishTrain(){
-  lip='idle';tCur=null;$('sweep').hidden=true;
+  lip='idle';tCur=null;win=null;$('sweep').hidden=true;
   const ds=words.filter(w=>w.reps.length>=2).map(w=>dtw(w.reps[0],w.reps[1]));
-  if(ds.length)typical=Math.max(.06,med(ds));
+  if(ds.length)typical=Math.max(.05,med(ds));
   save();renderWords();tone(990,.15);
-  stamp('ok','Angelernt',`${trained()} Wörter im Wortschatz`,2000);
-  setQ('Lippen lesen',trained()>=2?'Klick auf „Lesen starten“ und forme ein angelerntes Wort.':'Lern mindestens zwei Wörter an.');setCd('');
+  const st=selfTest();
+  stamp('ok','Angelernt',st.n?`Selbsttest: ${st.c} von ${st.n} richtig`:`${trained()} Wörter im Wortschatz`,2600);
+  $('rAlt').textContent=st.n?(st.c===st.n?'Im Selbsttest wurden alle Wörter richtig unterschieden.':`Im Selbsttest wurden ${st.c} von ${st.n} Aufnahmen richtig erkannt. Wörter, die oft verwechselt werden, nochmal deutlicher anlernen.`):'';
+  setQ('Lippen lesen',trained()>=2?'Klick auf „Lesen starten“. Nach jedem Countdown ein angelerntes Wort formen.':'Lern mindestens zwei Wörter an.');setCd('');
 }
-function startRead(){if(trained()<2||lip!=='idle')return;lip='read';seg=null;$('sweep').hidden=false;$('stamp').hidden=true;setQ('Lesen','Forme lautlos eines deiner Wörter, danach Lippen schließen …');setCd('');tone(880,.1)}
+function startRead(){if(trained()<2||lip!=='idle')return;lip='read';$('sweep').hidden=false;$('stamp').hidden=true;setQ('Lesen','Nach dem Countdown eins deiner Wörter lautlos formen.');tone(880,.1);startWin(performance.now())}
 function resample(F,n){if(F.length<=n)return F;return Array.from({length:n},(_,i)=>F[Math.round(i*(F.length-1)/(n-1))])}
 function dtw(A,B){
   const n=A.length,m=B.length,M=m+1,D=new Float64Array((n+1)*M).fill(Infinity);D[0]=0;
   for(let i=1;i<=n;i++)for(let j=1;j<=m;j++){const c=fd(A[i-1],B[j-1]);D[i*M+j]=c+Math.min(D[(i-1)*M+j],D[i*M+j-1],D[(i-1)*M+j-1])}
   return D[n*M+m]/(n+m);
 }
+function med2(arr){const out={v:[],op:med(arr.map(x=>x.op)),wr:med(arr.map(x=>x.wr))};for(let i=0;i<arr[0].v.length;i++)out.v.push(med(arr.map(x=>x.v[i])));return out}
+const rangeOf=F=>{let s=0;for(let d=0;d<F[0].length;d++){let lo=1e9,hi=-1e9;for(const f of F){if(f[d]<lo)lo=f[d];if(f[d]>hi)hi=f[d]}s+=MW[d]*(hi-lo)**2}return Math.sqrt(s)};
 function lipFrame(m,now){
   if(lip==='rest'){
     restF.push(m);
-    if(restF.length>=40){
-      restW=med(restF.map(x=>x.wr));const base=feat({...med2(restF)});rest=base;
-      const ds=restF.map(x=>fd(feat(x),rest));noise=Math.max(.02,ds.sort((a,b)=>a-b)[Math.floor(ds.length*.9)]);
-      actOn=Math.max(.14,noise*2.5);actOff=actOn*.7;lip='idle';renderWords();
+    if(restF.length>=30){
+      restW=med(restF.map(x=>x.wr));rest=feat(med2(restF));
+      const F=restF.map(feat);restRange=rangeOf(F);
+      let e=0;for(let i=1;i<F.length;i++)e+=fd(F[i],F[i-1]);noiseE=e/(F.length-1);
+      lip='idle';renderWords();
       stamp('ok','Mund kalibriert','jetzt Wörter anlernen oder lesen',1800);
-      setQ('Lippen lesen',trained()>=2?'Klick auf „Lesen starten“ und forme ein angelerntes Wort.':'Lern zuerst ein paar Wörter an: „Alle Wörter anlernen“.');
+      setQ('Lippen lesen',trained()>=2?'Klick auf „Lesen starten“. Nach jedem Countdown ein angelerntes Wort formen.':'Lern zuerst ein paar Wörter an: „Alle Wörter anlernen“.');
     }
     return;
   }
   if(!rest)return;
-  const f=feat(m),a=fd(f,rest);aSm=aSm*.5+a*.5;mstat={op:m.op,wr:m.wr/restW,a:aSm};
-  pre.push({t:now,f,v:vis.v});if(pre.length>4)pre.shift();
-  if(lip!=='train'&&lip!=='read')return;
-  if(!seg){
-    onRun=aSm>actOn?onRun+1:0;
-    if(onRun>=2){seg={t0:pre[0].t,F:pre.map(p=>p.f),V:pre.map(p=>p.v),last:now}}
-  }else{
-    seg.F.push(f);seg.V.push(vis.v);if(aSm>actOff)seg.last=now;
-    if(now-seg.last>450||now-seg.t0>3500){
-      const keep=Math.max(3,seg.F.length-Math.round((now-seg.last)/1000*30));
-      const S={t0:seg.t0,t1:seg.last,F:resample(seg.F.slice(0,keep),60),V:seg.V.slice(0,keep)};seg=null;onRun=0;
-      if(S.t1-S.t0>=200)onSeg(S,now);
-    }
+  const f=feat(m),e=prevF?fd(f,prevF):0;prevF=f;aSm=aSm*.6+e*.4;mstat={op:m.op,wr:m.wr/restW,a:aSm};
+  if(win&&win.ph==='rec'){win.F.push(f);win.V.push(vis.v)}
+}
+/* Stück mit Mundbewegung aus der Aufnahme schneiden: nach Bewegungsenergie, Rauschen abgezogen */
+function trim(F){
+  if(F.length<6)return null;
+  const R=rangeOf(F);if(R<Math.max(.16,restRange*1.8))return null;
+  const e=[0];for(let i=1;i<F.length;i++)e.push(Math.max(0,fd(F[i],F[i-1])-noiseE*1.2));
+  const tot=e.reduce((a,b)=>a+b,0);if(tot<=0)return null;
+  let c=0,i0=0,i1=F.length-1;for(let i=0;i<e.length;i++){c+=e[i];if(c<.04*tot)i0=i;if(c<.97*tot)i1=i+1}
+  i0=Math.max(0,i0-3);i1=Math.min(F.length-1,i1+3);
+  return {F:resample(F.slice(i0,i1+1),40),i0,i1};
+}
+function classify(F){
+  return words.filter(w=>w.reps.length).map(w=>({w:w.w,d:Math.min(...w.reps.map(r=>dtw(F,r)))})).sort((a,b)=>a.d-b.d);
+}
+/* Selbsttest: jede Aufnahme gegen alle anderen, ohne sich selbst */
+function selfTest(){
+  let c=0,n=0;const W=words.filter(w=>w.reps.length>=2);if(W.length<2)return {c,n};
+  for(const w of W)for(let k=0;k<2;k++){let best=null,bd=1e9;for(const x of W)for(const r of (x===w?[x.reps[1-k]]:x.reps)){const d=dtw(w.reps[k],r);if(d<bd){bd=d;best=x}}n++;if(best===w)c++}
+  return {c,n};
+}
+function visSeq(V){const o=[];for(const v of V)if(v!=='–'&&v!==o[o.length-1])o.push(v);return o.join(' · ')||'–'}
+function lipTick(now){
+  if(!win||(lip!=='train'&&lip!=='read'))return;
+  const e=now-win.t,w=lip==='train'&&tCur?words[tCur.w].w.toUpperCase():'';
+  if(win.ph==='count'){
+    const n=Math.ceil((COUNT-e)/500);setCd(n>0?`gleich … ${n}`:'');
+    if(e>=COUNT){win.ph='rec';win.t=now;win.F=[];win.V=[];tone(880,.07);
+      if(lip==='train')setQ(`Anlernen · ${tCur.r+1}. von 2 Mal`,`Jetzt lautlos formen: ${w}`);else setQ('Lesen','Jetzt ein Wort lautlos formen …')}
+  }else if(win.ph==='rec'){
+    setCd(`Aufnahme · noch ${num(Math.max(0,(REC-e)/1000),1)} s`);
+    if(e>=REC){const t1=now;win.ph='show';win.t=now;endWin(t1)}
+  }else if(win.ph==='show'&&e>=(lip==='read'?1300:900)){
+    if(lip==='train')nextPrompt(now,win.retry);else startWin(now);
   }
 }
-function med2(arr){const out={v:[],op:med(arr.map(x=>x.op)),wr:med(arr.map(x=>x.wr))};for(let i=0;i<arr[0].v.length;i++)out.v.push(med(arr.map(x=>x.v[i])));return out}
-function visSeq(V){const o=[];for(const v of V)if(v!=='–'&&v!==o[o.length-1])o.push(v);return o.join(' · ')||'–'}
-function onSeg(S,now){
-  const vs=visSeq(S.V);
+function endWin(now){
+  const T=trim(win.F),t0=now-REC;setCd('');
   if(lip==='train'&&tCur){
-    const w=words[tCur.w];w.reps.push(S.F.map(f=>f.map(x=>Math.round(x*1000)/1000)));
-    segs.push({t0:S.t0,t1:S.t1,l:w.w});tone(760,.08);
-    $('rVis').textContent=vs;nextPrompt();renderWords();return;
+    const w=words[tCur.w];
+    if(!T){tCur.tries++;win.retry=tCur.tries<3;setQ('Anlernen',win.retry?`Keine Mundbewegung erkannt. Nochmal, deutlicher: ${w.w.toUpperCase()}`:`${w.w} übersprungen.`);tone(300,.12);return}
+    w.reps.push(T.F.map(f=>f.map(x=>Math.round(x*1000)/1000)));win.retry=false;
+    segs.push({t0,t1:now,l:w.w});tone(760,.08);$('rVis').textContent=visSeq(win.V.slice(T.i0,T.i1+1));renderWords();
+    setQ('Anlernen',`${w.w}: aufgenommen.`);return;
   }
   if(lip!=='read')return;
-  const W=words.filter(w=>w.reps.length);
-  const res=W.map(w=>({w:w.w,d:Math.min(...w.reps.map(r=>dtw(S.F,r)))})).sort((a,b)=>a.d-b.d);
-  const tau=Math.max(.04,typical*.5),ex=res.map(r=>Math.exp(-(r.d-res[0].d)/tau)),conf=1/ex.reduce((a,b)=>a+b,0);
-  const known=res[0].d<Math.max(typical*2.2,.12);
-  const word=known?res[0].w:'?';lastRead={w:word,c:conf,alt:res[1]&&res[1].w};
-  trans.push(word);if(trans.length>24)trans.shift();
-  segs.push({t0:S.t0,t1:S.t1,l:word});
+  if(!T){segs.push({t0,t1:now,l:'–'});setQ('Lesen','Keine Mundbewegung erkannt. Nach dem Countdown deutlich formen.');return}
+  const res=classify(T.F),tau=Math.max(.03,typical*.4),ex=res.map(r=>Math.exp(-(r.d-res[0].d)/tau)),conf=1/ex.reduce((a,b)=>a+b,0);
+  const known=res[0].d<Math.max(typical*2.5,.15),word=known?res[0].w:'?';
+  lastRead={w:word,c:conf};trans.push(word);if(trans.length>24)trans.shift();
+  segs.push({t0,t1:now,l:word});
   $('rWord').textContent=word;$('rConf').textContent=known?`${Math.round(conf*100)} % sicher`:'nicht erkannt';
   $('rAlt').textContent=known?(res[1]?`Zweite Wahl: ${res[1].w}`:''):'Kein angelerntes Wort passt gut. Deutlicher formen oder das Wort nochmal anlernen.';
-  $('rVis').textContent=vs;$('trans').textContent=trans.join(' ');
-  stamp(known?'hot':'mid',word,known?`${Math.round(conf*100)} % sicher`:'nicht erkannt',1400);
-  tone(known?990:300,.12);
+  $('rVis').textContent=visSeq(win.V.slice(T.i0,T.i1+1));$('trans').textContent=trans.join(' ');
+  stamp(known?'hot':'mid',word,known?`${Math.round(conf*100)} % sicher`:'nicht erkannt',1200);
+  setQ('Lesen',known?`Erkannt: ${word}`:'Nicht sicher erkannt.');tone(known?990:300,.12);
 }
 
 /* ---------- Face-Rating ---------- */
@@ -659,7 +688,7 @@ function overlay(lm,m,rf,now){
     const poly=(ids,c,w)=>{g.strokeStyle=c;g.lineWidth=w*P;g.beginPath();ids.forEach((i,k)=>{const [x,y]=S(i);k?g.lineTo(x,y):g.moveTo(x,y)});g.stroke()};
     g.shadowColor='#ff6b8b';g.shadowBlur=10*P;poly(LIP_OUT,'#ff6b8b',2.6);g.shadowColor='#8fe6ff';poly(LIP_IN,'#8fe6ff',1.8);g.shadowBlur=0;g.shadowColor='rgba(0,12,40,.9)';
     let mx0=1e9,my0=1e9,mx1=-1e9,my1=-1e9;for(const i of LIP_OUT){const [x,y]=S(i);mx0=Math.min(mx0,x);mx1=Math.max(mx1,x);my0=Math.min(my0,y);my1=Math.max(my1,y)}
-    const pd=12*P,active=!!seg,col=active?'#f6e600':'#8fe6ff';
+    const pd=12*P,active=!!(win&&win.ph==='rec'),col=active?'#f6e600':'#8fe6ff';
     g.strokeStyle=col;g.lineWidth=2.4*P;corners(g,mx0-pd,my0-pd,mx1-mx0+2*pd,my1-my0+2*pd,10*P);
     /* Öffnung und Breite messen */
     const [ax,ay]=S(13),[bx,by]=S(14),[lx,ly]=S(61),[rx,ry]=S(291);
@@ -671,7 +700,7 @@ function overlay(lm,m,rf,now){
       txt('MUNDFORM '+vis.n.toUpperCase(),mx0-pd,my0-pd-8*P,'#fff');
       txt('ÖFFNUNG '+num(mstat.op,2)+'   BREITE '+num(mstat.wr,2),mx0-pd,my1+pd+22*P,'rgba(255,255,255,.88)');
     }
-    if(active)txt(lip==='train'?'AUFNAHME …':'LESE …',mx1+pd+10*P,my0-pd,'#f6e600');
+    if(active)txt('AUFNAHME',mx1+pd+10*P,my0-pd,'#ff3d5e');else if(win&&win.ph==='count')txt('GLEICH …',mx1+pd+10*P,my0-pd,'#f6e600');
     if(lip==='train'&&tCur)txt('ANLERNEN: '+words[tCur.w].w.toUpperCase(),mx0-pd,my1+pd+(wide?40:22)*P,'#f6e600');
     g.shadowBlur=0;
   }else{
@@ -733,7 +762,7 @@ function frame(r,now){
   let rf=null;
   if(app==='lips'){
     const m=mvec(b,lm,W,H);vis=viseme(m);lipFrame(m,now);
-    const g=m.g;lhist.push({t:now,s:{open:cl(m.op*2),width:cl(.5+(m.wr/restW-1)*4),round:cl(g('mouthPucker')+g('mouthFunnel')),shut:cl(g('mouthPress')+g('mouthClose')+g('mouthRollLower')),act:cl(aSm/.5)}});
+    const g=m.g;lhist.push({t:now,s:{open:cl(m.op*2),width:cl(.5+(m.wr/restW-1)*4),round:cl(g('mouthPucker')+g('mouthFunnel')),shut:cl(g('mouthPress')+g('mouthClose')+g('mouthRollLower')),act:cl(aSm/.25)}});
     drawZoom(lm);overlay(lm,m,null,now);
   }else{
     rf=rateFrame(lm,b,W,H);lastRF=rf;live=rf.m;
@@ -776,7 +805,7 @@ function hud(now){
 
 function tick(now){
   syncAct();scanTick(now);
-  if(lip==='train'&&tCur&&!seg&&now-tSince>9000){tSince=now;setCd('nichts erkannt, deutlicher formen')}
+  lipTick(now);
   while(lhist.length&&lhist[0].t<now-13000)lhist.shift();
   while(segs.length&&segs[0].t1<now-13000)segs.shift();
   if(now-lastUI<250)return;lastUI=now;hud(now);
@@ -804,8 +833,6 @@ function draw(now){
     for(const h of lhist){const x=X(h.t);if(x<LW)continue;if(!h.s||h.s[ch.k]===undefined){pen=false;continue}const y=by-h.s[ch.k]*amp;if(pen)sx.lineTo(x,y);else{sx.moveTo(x,y);pen=true}last=[x,y]}
     sx.stroke();if(last){sx.fillStyle=ch.c;sx.beginPath();sx.arc(last[0],last[1],3.4,0,7);sx.fill()}sx.shadowBlur=0;
   });
-  /* Schwelle für „Mund aktiv“ */
-  const yA=SH-lh*.14-cl(actOn/.5)*lh*.72;sx.setLineDash([4,4]);sx.strokeStyle='rgba(255,255,255,.4)';sx.beginPath();sx.moveTo(LW,yA);sx.lineTo(SW,yA);sx.stroke();sx.setLineDash([]);
 }
 
 function loop(){

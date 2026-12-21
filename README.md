@@ -2,7 +2,7 @@
 
 Gesichtsanalyse im Browser mit MediaPipe Face Landmarker, mit Webcam, Video oder Foto. Zwei Modi:
 
-- **Lippen lesen:** Du lernst ein paar Wörter an (jedes zweimal lautlos mit dem Mund formen). Danach erkennt die Seite, welches dieser Wörter du formst, und zeigt live die Mundform (A, O, U, M/B/P …).
+- **Lippen lesen:** Du lernst ein paar Wörter an: nach jedem Countdown das Wort 2 Sekunden lang deutlich mit dem Mund formen, jedes zweimal. Danach erkennt die Seite, welches dieser Wörter du formst, und zeigt live die Mundform (A, O, U, M/B/P …).
 - **Face-Rating 1–10:** Misst Symmetrie und Proportionen (Gesichtsdrittel, Augenabstand, Augenneigung, Kieferbreite, Lippen, Nase, Gesichtsform) und verrechnet sie zu einer Note.
 
 **Seite öffnen:** https://simonclaudesub-netizen.github.io/luegendetektor/ (Modus direkt: `#lippen` oder `#rating`)
