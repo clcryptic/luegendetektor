@@ -80,6 +80,10 @@ h1{font-size:clamp(38px,5vw,54px);text-transform:uppercase}
 .stamp.hot b{color:var(--night);background:var(--yel);border-color:var(--yel)}
 .stamp.ana b{color:#fff;font-size:clamp(26px,5cqi,56px);transform:none;border-width:2px}
 .stamp.pop b{animation:pop .4s cubic-bezier(.2,1.6,.4,1)}
+.cam.recording::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 5px #ff3d5e;pointer-events:none}
+#recbar{position:absolute;left:0;top:0;height:6px;width:0;background:#ff3d5e;box-shadow:0 0 12px #ff3d5e}
+.fix{display:flex;flex-wrap:wrap;gap:6px}
+.top3{font:13px/1.6 var(--mono);text-transform:uppercase;color:var(--mute)}
 @keyframes pop{from{transform:rotate(-4deg) scale(1.8);opacity:0}}
 
 .start{position:absolute;inset:0;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:20px 5%;padding:5% 7%;background:radial-gradient(circle at 28% 45%,#3168c8,#0f275c 78%)}
@@ -180,6 +184,7 @@ footer{background:var(--deep);font-size:14px;color:var(--mute)}
     <canvas id="ov"></canvas>
     <div class="fx"></div>
     <div class="sweep" id="sweep" hidden></div>
+    <div id="recbar"></div>
     <div class="tag"><span class="dot" id="dot"></span><span id="tag">Kamera aus</span></div>
 
     <aside class="hud" aria-label="Messwerte">
@@ -225,6 +230,8 @@ footer{background:var(--deep);font-size:14px;color:var(--mute)}
       <h3><span>Gelesen</span><span id="rConf"></span></h3>
       <div class="rword" id="rWord">–</div>
       <p id="rAlt" class="mute">Erst Wörter anlernen, dann „Lesen starten“.</p>
+      <p id="top3" class="top3"></p>
+      <div id="fixw" hidden><span class="mono mute">Falsch erkannt? Tipp das richtige Wort an, dann lernt die Seite dazu:</span><div class="fix" id="fix"></div></div>
       <span class="mono mute">Erkannte Mundformen</span>
       <p class="vseq" id="rVis">–</p>
       <span class="mono mute">Text</span>
@@ -236,7 +243,7 @@ footer{background:var(--deep);font-size:14px;color:var(--mute)}
       <div class="mon"><canvas id="strip" aria-label="Kurven der Mundbewegung der letzten zwölf Sekunden"></canvas></div>
     </div>
   </div>
-  <p class="hint">So geht's: Nach jedem Countdown hast du 2 Sekunden, um das Wort deutlich mit dem Mund zu formen, gern lautlos und etwas übertrieben. Jedes Wort wird zweimal angelernt. Beim Lesen kommt der Countdown immer wieder, bis du stoppst. Erkannt werden nur Wörter aus deinem Wortschatz. Angelernte Wörter bleiben in diesem Browser gespeichert.</p>
+  <p class="hint">So geht's: Nach dem Countdown 3, 2, 1 hast du 2,5 Sekunden, um das Wort deutlich mit dem Mund zu formen. Laut sprechen ist erlaubt und bewegt den Mund meist besser als lautlos. Wird ein Wort falsch erkannt, tipp das richtige an, dann lernt die Seite dazu. Jedes Wort wird zweimal angelernt. Beim Lesen kommt der Countdown immer wieder, bis du stoppst. Erkannt werden nur Wörter aus deinem Wortschatz. Angelernte Wörter bleiben in diesem Browser gespeichert.</p>
 </div></section>
 
 <section class="band ctl" id="pRate" hidden><div class="wrap">
@@ -297,7 +304,7 @@ const MW=[1.5,1,1.2,1.2,1,1,1,1,.8,.8,1,1,1,1.5,1.5]; /* Gewichte, die letzten z
 const LANES=[{k:'open',n:'Öffnung',c:'#8fe6ff'},{k:'width',n:'Breite',c:'#f6e600'},{k:'round',n:'Rundung',c:'#c9a8ff'},{k:'shut',n:'Lippen zu',c:'#ffa3c4'},{k:'act',n:'Aktivität',c:'#ffffff'}];
 const DEF_WORDS=['Ja','Nein','Oma','Pizza','Uhu'];
 const KEY='gesichts-scanner-lippen-v2';
-const COUNT=1500,REC=2000;
+const COUNT=1500,REC=2500;
 const PAIRS=[[33,263],[133,362],[159,386],[145,374],[70,300],[105,334],[107,336],[234,454],[93,323],[132,361],[58,288],[172,397],[136,365],[150,379],[149,378],[176,400],[148,377],[61,291],[40,270],[91,321],[129,358],[98,327],[50,280],[205,425],[116,345],[21,251],[54,284],[103,332],[67,297],[109,338]];
 const MID=[10,151,9,8,168,6,197,195,5,4,1,2,0,17,18,200,199,175,152];
 const num=(v,d)=>v.toFixed(d).replace('.',',');
@@ -319,7 +326,7 @@ const video=$('vid'),img=$('img'),ov=$('ov'),cv=$('strip'),sx=cv.getContext('2d'
 let fl=null,octx=null,edges=null,bb=null,booting=false,src='',mirror=false,camStart=0,lastVT=-1,lastImg=0,face=false,pts=0,prevT=0;
 let app=location.hash==='#rating'?'rate':'lips',stampT=0,ac=null,SW=0,SH=0,dpr=1,camW=0,camH=0,lastUI=0;
 /* Lippen */
-let words=[],lip='idle',rest=null,restF=[],restW=.4,restRange=.1,noiseE=.01,aSm=0,prevF=null,win=null,tq=[],tCur=null,typical=.15,trans=[],lastRead=null,vis={v:'–',n:'–'},lhist=[],segs=[],mstat={op:0,wr:1,a:0};
+let lastSample=null,words=[],lip='idle',rest=null,restF=[],restW=.4,restRange=.1,noiseE=.01,aSm=0,prevF=null,win=null,tq=[],tCur=null,typical=.15,trans=[],lastRead=null,vis={v:'–',n:'–'},lhist=[],segs=[],mstat={op:0,wr:1,a:0};
 /* Rating */
 let rate='idle',scanStart=0,scanF=[],lastRF=null,lastScore=null,rhist=[],live={};
 
@@ -462,14 +469,29 @@ function enterMode(){
 /* ---------- Lippen lesen ---------- */
 function load(){
   try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&Array.isArray(d.words)){const okRep=r=>Array.isArray(r)&&r.length>=3&&r.length<=60&&r.every(f=>Array.isArray(f)&&f.length===15&&f.every(Number.isFinite));
-    words=d.words.filter(w=>w&&typeof w.w==='string').slice(0,12).map(w=>({w:w.w.slice(0,20),reps:Array.isArray(w.reps)?w.reps.filter(okRep).slice(0,3):[]}));typical=+d.typical||.15}}catch(e){}
+    words=d.words.filter(w=>w&&typeof w.w==='string').slice(0,12).map(w=>({w:w.w.slice(0,20),reps:Array.isArray(w.reps)?w.reps.filter(okRep).slice(0,6):[]}))}}catch(e){}
   if(!words.length)words=DEF_WORDS.map(w=>({w,reps:[]}));
 }
-function save(){try{localStorage.setItem(KEY,JSON.stringify({words,typical}))}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({words:words.map(w=>({w:w.w,reps:w.reps}))}))}catch(e){}}
+/* Merkmale je Dimension standardisieren (aus allen Vorlagen), dazu die Änderung pro Bild */
+let model=null;
+function delta(S){return S.map((f,i)=>{const a=S[Math.max(0,i-1)],b=S[Math.min(S.length-1,i+1)];return f.map((x,d)=>(b[d]-a[d])/2)})}
+function normSeq(S){const dl=delta(S);return S.map((f,i)=>f.map((x,d)=>(x-model.mu[d])/model.sd[d]).concat(dl[i].map((x,d)=>.7*x/model.sdD[d])))}
+function buildModel(){
+  const all=[],allD=[];for(const w of words)for(const r of w.reps){all.push(...r);allD.push(...delta(r))}
+  model=null;for(const w of words)w.n=[];
+  if(all.length<10)return;
+  const D=all[0].length,mu=[],sd=[],sdD=[];
+  for(let d=0;d<D;d++){const v=all.map(f=>f[d]),m=v.reduce((a,b)=>a+b,0)/v.length;mu.push(m);sd.push(Math.max(.03,Math.sqrt(v.reduce((a,b)=>a+(b-m)**2,0)/v.length)));sdD.push(Math.max(.006,Math.sqrt(allD.reduce((a,f)=>a+f[d]*f[d],0)/allD.length)))}
+  model={mu,sd,sdD};
+  for(const w of words)w.n=w.reps.map(normSeq);
+  const ds=[];for(const w of words)for(let i=0;i<w.n.length;i++)for(let j=i+1;j<w.n.length;j++)ds.push(dtw(w.n[i],w.n[j]));
+  typical=ds.length?Math.max(.2,med(ds)):.6;
+}
 const trained=()=>words.filter(w=>w.reps.length).length;
 function renderWords(){
   const cur=tCur&&tCur.w;
-  $('wl').innerHTML=words.map((w,i)=>`<li class="${cur===i?'cur':''}"><span class="w">${esc(w.w)}</span><span class="chip ${w.reps.length>=2?'ok':''}">${w.reps.length}/2</span><button class="btn ghost sm" data-a="t" data-i="${i}">Anlernen</button><button class="btn ghost sm" data-a="d" data-i="${i}" aria-label="${esc(w.w)} löschen">×</button></li>`).join('')||'<li class="mute">Noch keine Wörter.</li>';
+  $('wl').innerHTML=words.map((w,i)=>`<li class="${cur===i?'cur':''}"><span class="w">${esc(w.w)}</span><span class="chip ${w.reps.length>=2?'ok':''}">${w.reps.length>2?w.reps.length+' Vorl.':w.reps.length+'/2'}</span><button class="btn ghost sm" data-a="t" data-i="${i}">Anlernen</button><button class="btn ghost sm" data-a="d" data-i="${i}" aria-label="${esc(w.w)} löschen">×</button></li>`).join('')||'<li class="mute">Noch keine Wörter.</li>';
   $('wCount').textContent=`${trained()} von ${words.length} angelernt`;
   const busy=lip==='train'||lip==='rest';
   $('train').disabled=!camStart||src==='img'||busy||!words.length;
@@ -495,7 +517,7 @@ function viseme(m){
   return {v:'E',n:'E'};
 }
 function startRest(){lip='rest';restF=[];setQ('Lippen lesen · Kalibrierung','Mund entspannt schließen und kurz still halten …');setCd('');renderWords()}
-function stopLips(){if(lip==='train'||lip==='read'){lip='idle';tCur=null;tq=[];win=null}$('sweep').hidden=true;renderWords()}
+function stopLips(){if(lip==='train'){buildModel();save()}if(lip==='train'||lip==='read'){lip='idle';tCur=null;tq=[];win=null}$('sweep').hidden=true;$('cam').classList.remove('recording');$('recbar').style.width='0';$('stamp').hidden=true;renderWords()}
 function startTrain(list){
   if(!camStart||src==='img'||lip==='rest'||!rest)return;
   tq=[];for(const i of list){words[i].reps=[];for(let r=0;r<2;r++)tq.push({w:i,r,tries:0})}
@@ -508,14 +530,12 @@ function nextPrompt(now,retry){
   if(!retry||!tCur)tCur=tq.shift()||null;
   if(!tCur){finishTrain();return}
   const w=words[tCur.w];
-  setQ(`Anlernen · ${tCur.r+1}. von 2 Mal`,`Gleich lautlos formen: ${w.w.toUpperCase()}`);
+  setQ(`Anlernen · ${tCur.r+1}. von 2 Mal`,`Gleich deutlich formen: ${w.w.toUpperCase()}`);
   startWin(now);renderWords();
 }
 function finishTrain(){
   lip='idle';tCur=null;win=null;$('sweep').hidden=true;
-  const ds=words.filter(w=>w.reps.length>=2).map(w=>dtw(w.reps[0],w.reps[1]));
-  if(ds.length)typical=Math.max(.05,med(ds));
-  save();renderWords();tone(990,.15);
+  buildModel();save();renderWords();tone(990,.15);$('cam').classList.remove('recording');$('recbar').style.width='0';
   const st=selfTest();
   stamp('ok','Angelernt',st.n?`Selbsttest: ${st.c} von ${st.n} richtig`:`${trained()} Wörter im Wortschatz`,2600);
   $('rAlt').textContent=st.n?(st.c===st.n?'Im Selbsttest wurden alle Wörter richtig unterschieden.':`Im Selbsttest wurden ${st.c} von ${st.n} Aufnahmen richtig erkannt. Wörter, die oft verwechselt werden, nochmal deutlicher anlernen.`):'';
@@ -523,9 +543,10 @@ function finishTrain(){
 }
 function startRead(){if(trained()<2||lip!=='idle')return;lip='read';$('sweep').hidden=false;$('stamp').hidden=true;setQ('Lesen','Nach dem Countdown eins deiner Wörter lautlos formen.');tone(880,.1);startWin(performance.now())}
 function resample(F,n){if(F.length<=n)return F;return Array.from({length:n},(_,i)=>F[Math.round(i*(F.length-1)/(n-1))])}
+function fdN(a,b){let s=0;for(let i=0;i<a.length;i++){const d=a[i]-b[i];s+=d*d}return Math.sqrt(s/a.length)}
 function dtw(A,B){
   const n=A.length,m=B.length,M=m+1,D=new Float64Array((n+1)*M).fill(Infinity);D[0]=0;
-  for(let i=1;i<=n;i++)for(let j=1;j<=m;j++){const c=fd(A[i-1],B[j-1]);D[i*M+j]=c+Math.min(D[(i-1)*M+j],D[i*M+j-1],D[(i-1)*M+j-1])}
+  for(let i=1;i<=n;i++)for(let j=1;j<=m;j++){const c=fdN(A[i-1],B[j-1]);D[i*M+j]=c+Math.min(D[(i-1)*M+j],D[i*M+j-1],D[(i-1)*M+j-1])}
   return D[n*M+m]/(n+m);
 }
 function med2(arr){const out={v:[],op:med(arr.map(x=>x.op)),wr:med(arr.map(x=>x.wr))};for(let i=0;i<arr[0].v.length;i++)out.v.push(med(arr.map(x=>x.v[i])));return out}
@@ -558,12 +579,13 @@ function trim(F){
   return {F:resample(F.slice(i0,i1+1),40),i0,i1};
 }
 function classify(F){
-  return words.filter(w=>w.reps.length).map(w=>({w:w.w,d:Math.min(...w.reps.map(r=>dtw(F,r)))})).sort((a,b)=>a.d-b.d);
+  const Q=normSeq(F);
+  return words.filter(w=>w.n&&w.n.length).map(w=>({w:w.w,d:Math.min(...w.n.map(r=>dtw(Q,r)))})).sort((a,b)=>a.d-b.d);
 }
 /* Selbsttest: jede Aufnahme gegen alle anderen, ohne sich selbst */
 function selfTest(){
-  let c=0,n=0;const W=words.filter(w=>w.reps.length>=2);if(W.length<2)return {c,n};
-  for(const w of W)for(let k=0;k<2;k++){let best=null,bd=1e9;for(const x of W)for(const r of (x===w?[x.reps[1-k]]:x.reps)){const d=dtw(w.reps[k],r);if(d<bd){bd=d;best=x}}n++;if(best===w)c++}
+  let c=0,n=0;const W=words.filter(w=>w.n&&w.n.length>=2);if(!model||W.length<2)return {c,n};
+  for(const w of W)for(let k=0;k<2;k++){let best=null,bd=1e9;for(const x of W)for(const r of (x===w?[x.n[1-k]]:x.n)){const d=dtw(w.n[k],r);if(d<bd){bd=d;best=x}}n++;if(best===w)c++}
   return {c,n};
 }
 function visSeq(V){const o=[];for(const v of V)if(v!=='–'&&v!==o[o.length-1])o.push(v);return o.join(' · ')||'–'}
@@ -572,12 +594,13 @@ function lipTick(now){
   const e=now-win.t,w=lip==='train'&&tCur?words[tCur.w].w.toUpperCase():'';
   if(win.ph==='count'){
     const n=Math.ceil((COUNT-e)/500);setCd(n>0?`gleich … ${n}`:'');
-    if(e>=COUNT){win.ph='rec';win.t=now;win.F=[];win.V=[];tone(880,.07);
-      if(lip==='train')setQ(`Anlernen · ${tCur.r+1}. von 2 Mal`,`Jetzt lautlos formen: ${w}`);else setQ('Lesen','Jetzt ein Wort lautlos formen …')}
+    if(n>0&&n!==win.n){win.n=n;stamp('mid',String(n),lip==='train'?'gleich formen: '+w:'gleich ein Wort formen',0);tone(520,.05)}
+    if(e>=COUNT){win.ph='rec';win.t=now;win.F=[];win.V=[];tone(880,.07);stamp('hot','Jetzt!',lip==='train'?w:'Wort formen',500);$('cam').classList.add('recording');
+      if(lip==='train')setQ(`Anlernen · ${tCur.r+1}. von 2 Mal`,`Jetzt formen: ${w}`);else setQ('Lesen','Jetzt ein Wort lautlos formen …')}
   }else if(win.ph==='rec'){
-    setCd(`Aufnahme · noch ${num(Math.max(0,(REC-e)/1000),1)} s`);
-    if(e>=REC){const t1=now;win.ph='show';win.t=now;endWin(t1)}
-  }else if(win.ph==='show'&&e>=(lip==='read'?1300:900)){
+    setCd(`Aufnahme · noch ${num(Math.max(0,(REC-e)/1000),1)} s`);$('recbar').style.width=Math.min(100,e/REC*100)+'%';
+    if(e>=REC){const t1=now;win.ph='show';win.t=now;$('cam').classList.remove('recording');$('recbar').style.width='0';endWin(t1)}
+  }else if(win.ph==='show'&&e>=(lip==='read'?1800:900)){
     if(lip==='train')nextPrompt(now,win.retry);else startWin(now);
   }
 }
@@ -592,15 +615,19 @@ function endWin(now){
   }
   if(lip!=='read')return;
   if(!T){segs.push({t0,t1:now,l:'–'});setQ('Lesen','Keine Mundbewegung erkannt. Nach dem Countdown deutlich formen.');return}
-  const res=classify(T.F),tau=Math.max(.03,typical*.4),ex=res.map(r=>Math.exp(-(r.d-res[0].d)/tau)),conf=1/ex.reduce((a,b)=>a+b,0);
-  const known=res[0].d<Math.max(typical*2.5,.15),word=known?res[0].w:'?';
-  lastRead={w:word,c:conf};trans.push(word);if(trans.length>24)trans.shift();
-  segs.push({t0,t1:now,l:word});
-  $('rWord').textContent=word;$('rConf').textContent=known?`${Math.round(conf*100)} % sicher`:'nicht erkannt';
-  $('rAlt').textContent=known?(res[1]?`Zweite Wahl: ${res[1].w}`:''):'Kein angelerntes Wort passt gut. Deutlicher formen oder das Wort nochmal anlernen.';
+  if(!model){setQ('Lesen','Erst Wörter anlernen.');return}
+  const res=classify(T.F),tau=typical*.35,ex=res.map(r=>Math.exp(-(r.d-res[0].d)/tau)),sum=ex.reduce((a,b)=>a+b,0),pr=ex.map(x=>x/sum);
+  const sure=pr[0]>=.5&&res[0].d<typical*3,word=res[0].w;
+  lastRead={w:word+(sure?'':'?'),c:pr[0]};lastSample=T.F.map(f=>f.map(x=>Math.round(x*1000)/1000));
+  trans.push(word+(sure?'':'?'));if(trans.length>24)trans.shift();
+  segs.push({t0,t1:now,l:word+(sure?'':'?')});
+  $('rWord').textContent=word+(sure?'':'?');$('rConf').textContent=`${Math.round(pr[0]*100)} % sicher`;
+  $('rAlt').textContent=sure?'':'Unsicher: deutlicher formen, oder unten das richtige Wort antippen.';
+  $('top3').textContent=res.slice(0,3).map((r,i)=>`${r.w} ${Math.round(pr[i]*100)} %`).join(' · ');
+  $('fix').innerHTML=words.map((x,i)=>x.reps.length?`<button class="btn ghost sm" data-f="${i}">${esc(x.w)}</button>`:'').join('');$('fixw').hidden=false;
   $('rVis').textContent=visSeq(win.V.slice(T.i0,T.i1+1));$('trans').textContent=trans.join(' ');
-  stamp(known?'hot':'mid',word,known?`${Math.round(conf*100)} % sicher`:'nicht erkannt',1200);
-  setQ('Lesen',known?`Erkannt: ${word}`:'Nicht sicher erkannt.');tone(known?990:300,.12);
+  stamp(sure?'hot':'mid',word+(sure?'':'?'),`${Math.round(pr[0]*100)} % sicher`,1500);
+  setQ('Lesen',`Erkannt: ${word}${sure?'':' (unsicher)'}`);tone(sure?990:400,.12);
 }
 
 /* ---------- Face-Rating ---------- */
@@ -872,7 +899,7 @@ $('train').addEventListener('click',()=>startTrain(words.map((_,i)=>i)));
 $('wl').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;
   if(b.dataset.a==='t')startTrain([i]);
-  else if(b.dataset.a==='d'&&lip!=='train'){words.splice(i,1);save();renderWords()}
+  else if(b.dataset.a==='d'&&lip!=='train'){words.splice(i,1);buildModel();save();renderWords()}
 });
 const addWord=()=>{const v=$('newW').value.trim().replace(/\s+/g,' ').slice(0,20);if(!v||words.length>=12||words.some(w=>w.w.toLowerCase()===v.toLowerCase()))return;words.push({w:v,reps:[]});$('newW').value='';save();renderWords()};
 $('addW').addEventListener('click',addWord);
@@ -881,11 +908,18 @@ let resetArm=0;
 $('resetW').addEventListener('click',()=>{
   if(lip==='train')return;
   if(Date.now()-resetArm>3000){resetArm=Date.now();$('resetW').textContent='Wirklich zurücksetzen?';setTimeout(()=>$('resetW').textContent='Wortschatz zurücksetzen',3000);return}
-  words=DEF_WORDS.map(w=>({w,reps:[]}));typical=.15;resetArm=0;$('resetW').textContent='Wortschatz zurücksetzen';save();renderWords();
+  words=DEF_WORDS.map(w=>({w,reps:[]}));buildModel();resetArm=0;$('resetW').textContent='Wortschatz zurücksetzen';save();renderWords();
 });
 $('clr').addEventListener('click',()=>{trans=[];$('trans').textContent=''});
+$('fix').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||!lastSample)return;const w=words[+b.dataset.f];if(!w)return;
+  w.reps.push(lastSample);if(w.reps.length>6)w.reps.splice(2,1);lastSample=null;
+  buildModel();save();renderWords();
+  if(trans.length){trans[trans.length-1]=w.w;$('trans').textContent=trans.join(' ')}
+  $('rWord').textContent=w.w;$('rConf').textContent='korrigiert';$('rAlt').textContent=`Gemerkt: ${w.w} hat jetzt ${w.reps.length} Vorlagen.`;$('fixw').hidden=true;tone(990,.1);
+});
 
-load();renderWords();enterMode();hud(performance.now());
+load();buildModel();renderWords();enterMode();hud(performance.now());
 requestAnimationFrame(loop);
 }
 </script>
